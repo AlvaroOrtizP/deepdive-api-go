@@ -5,13 +5,14 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 
 ## Estado actual
 
-**Fase 0, Fase 1 y Fase 2 cerradas.** Quedan pendientes las fases 3 a 15 del plan.
+**Fase 0, Fase 1, Fase 2 y Fase 3 cerradas.** Quedan pendientes las fases 4 a 15 del plan.
 
 | Fase | Resultado |
 |---|---|
 | 0 — Baseline y arnés | 47 casos x 3 identidades = 240 corridas; dos capturas con BD y JVM reiniciadas, 240/240 idénticas. Desviaciones en `parity/BASELINE.md`. |
 | 1 — Esqueleto Go | Configuración, `migrate.Up`, pool pgx, `slog` JSON, `http.Server` con shutdown graceful, `/health` 200 vacío y `/version` `1.0.2`. |
 | 2 — Contrato y generación | 41 operaciones generadas con `oapi-codegen`, `handler.Server` con `api.Unimplemented` (501/D10), router sin prefijo `/api/v1`. Generación idempotente. |
+| 3 — Dominio y errores | Enums con los valores del SQL/contrato, errores centinela con los mensajes literales de Java, `apierr.Write`, modelos de dominio, `Validator`, `FishFieldNormalizer` y `CatchVisibilityHelper` con tests unitarios. |
 
 Tag local del baseline: `java-baseline-1.0.2` sobre
 `e0221fbbc729040fa8ba1bf4e3567dc962df2a2b` (no pusheado).
@@ -29,7 +30,9 @@ internal/
 ├── config/                   entorno + .env sin sobrescribir variables
 ├── driving/                  router, handlers y middleware
 ├── migrate/                  goose sobre el FS embebido en migrations/
-├── application/              reservado para Fase 3+
+├── application/domain/       model, enum, errs y validator (Fase 3)
+├── application/port/         reservado para Fase 4
+├── application/usecase/      reservado para Fase 5
 └── driven/                   reservado para Fase 4+
 migrations/                   README en Fase 1; SQL en Fase 7 (D9)
 parity/                       arnés de paridad de la Fase 0
