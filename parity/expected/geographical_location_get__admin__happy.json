@@ -1,0 +1,42 @@
+{
+  "case": "geographical_location_get",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/geographicalLocation",
+    "query": {}
+  },
+  "response": {
+    "body": [
+      {
+        "id": "<id>",
+        "idWindguru": 1,
+        "latitude": 43.355,
+        "longitude": -8.405,
+        "name": "A Coruna",
+        "site": "RIA",
+        "zoom": 16.5
+      },
+      {
+        "id": "<id>",
+        "idWindguru": 2,
+        "latitude": 43.36,
+        "longitude": -8.4,
+        "name": "Auxiliar",
+        "site": "DOCK",
+        "zoom": 15.0
+      }
+    ],
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

@@ -1,0 +1,44 @@
+{
+  "case": "get_fishing_by_id",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/fishing/1",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "caught": true,
+      "endSeason": "NA",
+      "firstLast": "15/06",
+      "firstLifeWarning": "15/06",
+      "firstSighting": "15/06",
+      "fishId": "<id>",
+      "geographieId": "<id>",
+      "geographieName": "A Coruna",
+      "geographieSite": "RIA",
+      "id": "<id>",
+      "latitude": 43.355,
+      "latitudeImg": 43.3550001,
+      "longitude": -8.405,
+      "longitudeImg": -8.4050001,
+      "name": "Lubina Editada",
+      "notes": "baseline catch",
+      "sightingTime": "11:30",
+      "site": "RIA",
+      "startSeason": "NA",
+      "weight": 1.25
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

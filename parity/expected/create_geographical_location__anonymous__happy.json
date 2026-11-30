@@ -1,0 +1,24 @@
+{
+  "case": "create_geographical_location",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "name": "Sede Auxiliar",
+      "site": "SEA"
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/geographicalLocation",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

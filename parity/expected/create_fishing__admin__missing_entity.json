@@ -1,0 +1,32 @@
+{
+  "case": "create_fishing",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "fishId": "<id>",
+      "idDiveDay": 999999,
+      "latitude": 43.355,
+      "latitudeImg": 43.3550001,
+      "longitude": -8.405,
+      "longitudeImg": -8.4050001,
+      "notes": "baseline",
+      "sightingTime": "11:30",
+      "weight": 1.0
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/fishing",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 404
+  },
+  "variant": "missing_entity"
+}

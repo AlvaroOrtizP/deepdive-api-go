@@ -1,0 +1,2 @@
+ALTER TABLE IF EXISTS fish
+    ADD COLUMN IF NOT EXISTS image_path varchar(255) NULL;

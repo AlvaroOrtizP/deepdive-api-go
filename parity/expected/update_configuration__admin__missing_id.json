@@ -1,0 +1,26 @@
+{
+  "case": "update_configuration",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "active": true,
+      "idAemet": "AEMET-1",
+      "idWindguru": 1
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "PUT",
+    "path": "/configuration/999999",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 404
+  },
+  "variant": "missing_id"
+}

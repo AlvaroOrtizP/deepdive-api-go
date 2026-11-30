@@ -1,0 +1,23 @@
+{
+  "case": "get_version",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/version",
+    "query": {}
+  },
+  "response": {
+    "body": "1.0.2",
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

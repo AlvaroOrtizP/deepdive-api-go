@@ -1,0 +1,21 @@
+{
+  "case": "get_configuration_list",
+  "identity": "anonymous",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "GET",
+    "path": "/configuration",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

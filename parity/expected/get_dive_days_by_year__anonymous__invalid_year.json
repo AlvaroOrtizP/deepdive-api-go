@@ -1,0 +1,21 @@
+{
+  "case": "get_dive_days_by_year",
+  "identity": "anonymous",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "GET",
+    "path": "/dailyDiving/year/2023",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "invalid_year"
+}

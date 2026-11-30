@@ -1,0 +1,48 @@
+{
+  "case": "get_baits",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/bait",
+    "query": {}
+  },
+  "response": {
+    "body": [
+      {
+        "id": "<id>",
+        "name": "Lombriz"
+      },
+      {
+        "id": "<id>",
+        "name": "Camarón"
+      },
+      {
+        "id": "<id>",
+        "name": "Choco"
+      },
+      {
+        "id": "<id>",
+        "name": "Mejillón"
+      },
+      {
+        "id": "<id>",
+        "name": "Calamar"
+      },
+      {
+        "id": "<id>",
+        "name": "Señuelo"
+      }
+    ],
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

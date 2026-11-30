@@ -1,0 +1,9 @@
+bin/
+.env
+__pycache__/
+*.pyc
+*.log
+.idea/
+.vscode/
+parity/.java-baseline.pid
+parity/verify/

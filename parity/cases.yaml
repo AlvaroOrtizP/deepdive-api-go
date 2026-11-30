@@ -1,0 +1,616 @@
+# Casos de paridad de la Fase 0. Uno por cada una de las 47 rutas del plan.
+# Cada caso se ejecuta para todas las identidades y todas sus variantes.
+# expect_status recoge la expectativa del plan; no es la fuente de verdad.
+# El baseline real (estado, cuerpo y cabeceras) esta en parity/expected/ y las
+# diferencias entre ambos se documentan en parity/BASELINE.md. Usar --strict
+# para marcarlas durante una captura.
+version: 1
+
+defaults:
+  identities: &all [anonymous, user, admin]
+  headers:
+    Accept: application/json
+
+identities:
+  anonymous:
+    description: Sin token
+  user:
+    description: ROLE_USER
+    bearer_env: PARITY_USER_TOKEN
+  admin:
+    description: ROLE_ADMIN
+    bearer_env: PARITY_ADMIN_TOKEN
+
+variants:
+  happy: {}
+
+cases:
+  - id: health_check
+    method: GET
+    path: /health
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: create_dive_day
+    method: POST
+    path: /dailyDiving
+    identities: *all
+    variants: [happy, missing_geo]
+    expect_status: 201
+    body:
+      day: 15
+      month: 6
+      year: 2024
+      beginning: "10:00"
+      end: "11:00"
+      assessment: 1
+      idGeographicLocation: 1
+      jellyfish: 1
+      visibility: 1
+      seaBackground: 1
+      fishGrass: 1
+      presencePlastic: 1
+    variants_map:
+      missing_geo:
+        body: {idGeographicLocation: 999999}
+        expect_status: 404
+
+  - id: get_dive_day
+    method: GET
+    path: /dailyDiving/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: update_dive_day
+    method: PUT
+    path: /dailyDiving/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body:
+      day: 15
+      month: 6
+      year: 2024
+      beginning: "10:00"
+      end: "11:00"
+      assessment: 2
+      idGeographicLocation: 1
+      jellyfish: 1
+      visibility: 2
+      seaBackground: 2
+      fishGrass: 2
+      presencePlastic: 1
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: delete_dive_day
+    method: DELETE
+    path: /dailyDiving/{id}
+    path_params: {id: 2}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: dive_day_list_get
+    method: GET
+    path: /dailyDiving/list
+    identities: *all
+    variants: [happy, bad_sort]
+    expect_status: 200
+    variants_map:
+      bad_sort:
+        query: {sortDirection: INVALID}
+        expect_status: 500
+
+  - id: get_dive_days_by_year
+    method: GET
+    path: /dailyDiving/year/{year}
+    path_params: {year: 2024}
+    identities: *all
+    variants: [happy, invalid_year]
+    expect_status: 200
+    variants_map:
+      invalid_year:
+        path_params: {year: 2023}
+        expect_status: 400
+
+  - id: get_fish_list
+    method: GET
+    path: /fish
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: create_fish
+    method: POST
+    path: /fish
+    identities: *all
+    variants: [happy, duplicate]
+    expect_status: 201
+    body: {name: "Baseline Fish", site: RIA}
+    variants_map:
+      duplicate:
+        body: {name: Lubina, site: RIA}
+        expect_status: 404
+
+  - id: edit_fish
+    method: PUT
+    path: /fish
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {id: 1, name: "Lubina Editada", site: RIA}
+    variants_map:
+      missing_id:
+        body: {id: 999999}
+        expect_status: 404
+
+  - id: get_fish_details
+    method: GET
+    path: /fish/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 500
+
+  - id: create_fishing
+    method: POST
+    path: /fishing
+    identities: *all
+    variants: [happy, invalid_time, missing_entity]
+    expect_status: 201
+    body:
+      fishId: 1
+      notes: baseline
+      weight: 1.0
+      latitude: 43.3550000
+      longitude: -8.4050000
+      latitudeImg: 43.3550001
+      longitudeImg: -8.4050001
+      idDiveDay: 1
+      sightingTime: "11:30"
+    variants_map:
+      invalid_time:
+        body: {sightingTime: "99:99"}
+        expect_status: 500
+      missing_entity:
+        body: {idDiveDay: 999999}
+        expect_status: 404
+
+  - id: get_fishing_by_id
+    method: GET
+    path: /fishing/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: edit_fishing
+    method: POST
+    path: /fishing/edit
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body:
+      fishingId: 1
+      fishId: 1
+      notes: "baseline edit"
+      weight: 1.1
+      latitude: 43.3550000
+      longitude: -8.4050000
+      latitudeImg: 43.3550001
+      longitudeImg: -8.4050001
+      idDiveDay: 1
+    variants_map:
+      missing_id:
+        body: {fishingId: 999999}
+        expect_status: 404
+
+  - id: delete_fishing
+    method: POST
+    path: /fishing/delete
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {fishingId: 1}
+    variants_map:
+      missing_id:
+        body: {fishingId: 999999}
+        expect_status: 404
+
+  - id: get_baits
+    method: GET
+    path: /bait
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: create_fishing_day
+    method: POST
+    path: /fishingDay
+    identities: *all
+    variants: [happy, invalid_time]
+    expect_status: 201
+    body:
+      day: 15
+      month: 6
+      year: 2024
+      beginning: "10:00"
+      end: "11:00"
+      assessment: 1
+      idGeographicLocation: 1
+      fishingLocationType: RIA
+    variants_map:
+      invalid_time:
+        body: {beginning: "99:99"}
+        expect_status: 400
+
+  - id: create_fishing_day_catch
+    method: POST
+    path: /fishingDay/catch
+    identities: *all
+    variants: [happy, invalid_bait, invalid_time]
+    expect_status: 201
+    body:
+      fishId: 1
+      notes: baseline
+      weight: 2.5
+      latitude: 43.3550000
+      longitude: -8.4050000
+      latitudeImg: 43.3550002
+      longitudeImg: -8.4050002
+      idFishingDay: 1
+      sightingTime: "10:30"
+      idBait: 1
+    variants_map:
+      invalid_bait:
+        body: {idBait: 999999}
+        expect_status: 404
+      invalid_time:
+        body: {sightingTime: "99:99"}
+        expect_status: 400
+
+  - id: get_fishing_day_catch_by_id
+    method: GET
+    path: /fishingDay/catch/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: edit_fishing_day_catch
+    method: POST
+    path: /fishingDay/catch/edit
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body:
+      idFishingDayCatch: 1
+      fishId: 1
+      notes: "baseline edit"
+      weight: 2.6
+      latitude: 43.3550000
+      longitude: -8.4050000
+      latitudeImg: 43.3550002
+      longitudeImg: -8.4050002
+      sightingTime: "10:30"
+      idBait: 1
+    variants_map:
+      missing_id:
+        body: {idFishingDayCatch: 999999}
+        expect_status: 404
+
+  - id: delete_fishing_day_catch
+    method: POST
+    path: /fishingDay/catch/delete
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {fishingDayCatchId: 1}
+    variants_map:
+      missing_id:
+        body: {fishingDayCatchId: 999999}
+        expect_status: 404
+
+  - id: fishing_day_list_get
+    method: GET
+    path: /fishingDay/list
+    identities: *all
+    variants: [happy, bad_sort]
+    expect_status: 200
+    variants_map:
+      bad_sort:
+        query: {sortDirection: INVALID}
+        expect_status: 500
+
+  - id: get_fishing_days_by_year
+    method: GET
+    path: /fishingDay/year/{year}
+    path_params: {year: 2024}
+    identities: *all
+    variants: [happy, invalid_year]
+    expect_status: 200
+    variants_map:
+      invalid_year:
+        path_params: {year: 2023}
+        expect_status: 400
+
+  - id: get_fishing_day
+    method: GET
+    path: /fishingDay/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: delete_fishing_day
+    method: DELETE
+    path: /fishingDay/{id}
+    path_params: {id: 2}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: geographical_location_get
+    method: GET
+    path: /geographicalLocation
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: create_geographical_location
+    method: POST
+    path: /geographicalLocation
+    identities: *all
+    variants: [happy]
+    expect_status: 201
+    body: {site: SEA, name: "Sede Auxiliar"}
+
+  - id: edit_geographical_location
+    method: PUT
+    path: /geographicalLocation
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {id: 1, site: RIA, name: "A Coruna Editada"}
+    variants_map:
+      missing_id:
+        body: {id: 999999}
+        expect_status: 404
+
+  - id: delete_geographical_location
+    method: POST
+    path: /geographicalLocation/delete
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {id: 2}
+    variants_map:
+      missing_id:
+        body: {id: 999999}
+        expect_status: 404
+
+  - id: configuration_list_get
+    method: GET
+    path: /configuration/list
+    identities: *all
+    variants: [happy, bad_sort]
+    expect_status: 200
+    variants_map:
+      bad_sort:
+        query: {sortDirection: INVALID}
+        expect_status: 500
+
+  - id: get_configuration_list
+    method: GET
+    path: /configuration
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: create_configuration
+    method: POST
+    path: /configuration
+    identities: *all
+    variants: [happy]
+    expect_status: 201
+    body: {active: true, idWindguru: 3, idAemet: "AEMET-3"}
+
+  - id: update_configuration
+    method: PUT
+    path: /configuration/{id}
+    path_params: {id: 1}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    body: {active: true, idWindguru: 1, idAemet: "AEMET-1"}
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: delete_configuration
+    method: DELETE
+    path: /configuration/{id}
+    path_params: {id: 2}
+    identities: *all
+    variants: [happy, missing_id]
+    expect_status: 200
+    variants_map:
+      missing_id:
+        path_params: {id: 999999}
+        expect_status: 404
+
+  - id: gestor_get
+    method: GET
+    path: /gestor/
+    identities: *all
+    variants: [happy]
+    expect_status: 501
+
+  - id: gestor_put
+    method: PUT
+    path: /gestor/
+    identities: *all
+    variants: [happy]
+    expect_status: 501
+
+  - id: gestor_upload
+    method: POST
+    path: /gestor/upload
+    identities: *all
+    variants: [happy]
+    expect_status: 501
+    multipart:
+      file_field: file
+      file_name: data.xlsx
+      file_content_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+  - id: upload_image
+    method: POST
+    path: /api/images/upload
+    query: {type: "fish/", name: "1"}
+    headers: {Accept: text/plain}
+    identities: *all
+    variants: [happy]
+    expect_status: {anonymous: 403, user: 403, admin: 500}
+    multipart:
+      file_field: file
+      file_name: fixture.jpg
+      file_content_type: image/jpeg
+
+  - id: get_image
+    method: GET
+    path: /api/images
+    query: {type: "fish/", name: "1.jpg"}
+    identities: *all
+    variants: [happy]
+    expect_status: 501
+
+  - id: windwu_data_week_post
+    method: POST
+    path: /windwu/data/week
+    identities: *all
+    variants: [happy, invalid_data]
+    expect_status: 200
+    body:
+      page: 0
+      size: 10
+      idWindguru: 1
+      fromYear: 2024
+      fromMonth: 6
+      fromDay: 15
+      toYear: 2024
+      toMonth: 6
+      toDay: 15
+    variants_map:
+      invalid_data:
+        body: {fromMonth: 99}
+        expect_status: 500
+
+  - id: windwu_data_week_summary_post
+    method: POST
+    path: /windwu/data/week/summary
+    identities: *all
+    variants: [happy, invalid_data]
+    expect_status: 200
+    body:
+      page: 0
+      size: 10
+      idWindguru: 1
+      fromYear: 2024
+      fromMonth: 6
+      fromDay: 15
+      toYear: 2024
+      toMonth: 6
+      toDay: 15
+    variants_map:
+      invalid_data:
+        body: {fromMonth: 99}
+        expect_status: 500
+
+  - id: get_version
+    method: GET
+    path: /version
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: auth_login
+    method: POST
+    path: /auth/login
+    identities: *all
+    variants: [happy, empty_body, rate_limited]
+    expect_status: 401
+    body: {username: unknown-user, password: wrong-password}
+    variants_map:
+      empty_body:
+        body: null
+        expect_status: 400
+      rate_limited:
+        body: {username: rate-limit-probe, password: wrong-password}
+        repeat: 6
+        expect_status: 429
+
+  - id: auth_refresh
+    method: POST
+    path: /auth/refresh
+    identities: *all
+    variants: [happy]
+    expect_status: 401
+
+  - id: auth_me
+    method: GET
+    path: /auth/me
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: auth_logout
+    method: POST
+    path: /auth/logout
+    identities: *all
+    variants: [happy]
+    expect_status: 200
+
+  - id: auth_change_password
+    method: POST
+    path: /auth/change-password
+    identities: *all
+    variants: [happy]
+    expect_status: 400
+    body: {currentPassword: "x", newPassword: "short"}

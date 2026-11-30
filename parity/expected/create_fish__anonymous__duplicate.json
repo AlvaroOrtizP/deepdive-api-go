@@ -1,0 +1,24 @@
+{
+  "case": "create_fish",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "name": "Lubina",
+      "site": "RIA"
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/fish",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "duplicate"
+}

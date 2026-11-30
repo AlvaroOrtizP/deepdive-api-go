@@ -1,0 +1,2060 @@
+openapi: 3.0.3
+info:
+  title: DeepDiveRecord API
+  version: 1.0.1
+  description: API para controlar mareas, fases lunares y registrar dias de pesca submarina
+
+servers:
+  - url: http://localhost:8080
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Endpoint publico para verificar que el backend esta activo. No requiere autenticacion.
+      operationId: healthCheck
+      tags:
+        - Health
+      security: []
+      responses:
+        '200':
+          description: El backend esta activo y responde correctamente
+
+  /dailyDiving:
+    post:
+      summary: Crea un nuevo dia de buceo
+      operationId: createDiveDay
+      tags:
+        - DiveDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateDailyDivingRequest'
+      responses:
+        '201':
+          description: ID del dia de buceo creado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '404':
+          description: Error al crear el dia de buceo
+
+  /dailyDiving/{id}:
+    get:
+      summary: Obtiene un dia de buceo por ID
+      operationId: getDiveDay
+      tags:
+        - DiveDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle del dia de buceo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiveDayDetailsResponse'
+        '404':
+          description: Dia de buceo no encontrado
+    put:
+      summary: Actualiza un dia de buceo
+      operationId: updateDiveDay
+      tags:
+        - DiveDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InUpdateDailyDivingRequest'
+      responses:
+        '200':
+          description: Dia de buceo actualizado
+        '404':
+          description: Dia de buceo no encontrado
+    delete:
+      summary: Elimina un dia de buceo por ID
+      operationId: deleteDiveDay
+      tags:
+        - DiveDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Dia de buceo eliminado
+        '404':
+          description: Dia de buceo no encontrado
+        '409':
+          description: El dia de buceo tiene pescas asociadas y no se puede eliminar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /dailyDiving/list:
+    get:
+      summary: Lista dias de buceo con paginacion y filtros
+      operationId: dailyDivingListGet
+      tags:
+        - DiveDays
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: zona
+          in: query
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            default: id
+      responses:
+        '200':
+          description: Lista paginada de dias de buceo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDiveDayResponse'
+
+  /dailyDiving/year/{year}:
+    get:
+      summary: Obtiene todos los dive days de un año para el calendario
+      operationId: getDiveDaysByYear
+      tags:
+        - DiveDays
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 2024
+      responses:
+        '200':
+          description: Lista de dive days del año
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiveDayResponse'
+        '400':
+          description: Año inválido
+
+  /fish/{id}:
+    get:
+      summary: Obtiene los detalles de un pez por ID
+      operationId: getFishDetails
+      tags:
+        - Fish
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalles del pez
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetFishDetailsResponse'
+        '404':
+          description: Pez no encontrado
+
+  /fish:
+    get:
+      summary: Obtiene la lista de todos los peces
+      operationId: getFishList
+      tags:
+        - Fish
+      responses:
+        '200':
+          description: Lista de peces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GetFishResponse'
+    post:
+      summary: Crear un nuevo fish
+      operationId: createFish
+      tags:
+        - Fish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateFishRequest'
+      responses:
+        '201':
+          description: ID del fish creado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error en la creacion
+        '404':
+          description: Ya existe un pez con el nombre indicado
+    put:
+      summary: Actualizar un fish existente
+      operationId: editFish
+      tags:
+        - Fish
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InEditFishRequest'
+      responses:
+        '200':
+          description: ID del fish actualizado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al actualizar el fish
+  /fishing:
+    post:
+      summary: Crear un nuevo fishing
+      operationId: createFishing
+      tags:
+        - Fishing
+        - Fishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateFishingRequest'
+      responses:
+        '201':
+          description: ID del dive day asociado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error en la creacion
+  /fishing/{id}:
+    get:
+      summary: Obtener fishing por ID
+      operationId: getFishingById
+      tags:
+        - Fishing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle del fishing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FishingDetailsResponse'
+        '404':
+          description: Fishing no encontrado
+  /fishing/edit:
+    post:
+      summary: Editar un fishing existente
+      operationId: editFishing
+      tags:
+        - Fishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InEditFishingRequest'
+      responses:
+        '200':
+          description: ID del dive day asociado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al editar
+  /fishing/delete:
+    post:
+      summary: Eliminar un fishing
+      operationId: deleteFishing
+      tags:
+        - Fishing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InDeleteFishingRequest'
+      responses:
+        '200':
+          description: ID del fishing eliminado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al eliminar
+  /bait:
+    get:
+      summary: Lista los cebos disponibles
+      operationId: getBaits
+      tags:
+        - Bait
+      responses:
+        '200':
+          description: Lista de cebos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BaitResponse'
+  /fishingDay:
+    post:
+      summary: Crea un nuevo dia de pesca con caña
+      operationId: createFishingDay
+      tags:
+        - FishingDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateFishingDayRequest'
+      responses:
+        '201':
+          description: ID del dia de pesca creado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '404':
+          description: Error al crear el dia de pesca
+  /fishingDay/catch:
+    post:
+      summary: Crea una captura asociada a un dia de pesca con cana
+      operationId: createFishingDayCatch
+      tags:
+        - FishingDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateFishingDayCatchRequest'
+      responses:
+        '201':
+          description: ID del dia de pesca asociado
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error en la creacion
+        '404':
+          description: Dia de pesca no encontrado
+  /fishingDay/catch/{id}:
+    get:
+      summary: Obtiene una captura de un dia de pesca por su ID
+      operationId: getFishingDayCatchById
+      tags:
+        - FishingDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle de la captura
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FishingDayCatchResponse'
+        '404':
+          description: Captura no encontrada
+  /fishingDay/catch/edit:
+    post:
+      summary: Edita una captura existente de un dia de pesca
+      operationId: editFishingDayCatch
+      tags:
+        - FishingDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InEditFishingDayCatchRequest'
+      responses:
+        '200':
+          description: ID de la captura editada
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al editar
+        '404':
+          description: Captura no encontrada
+  /fishingDay/catch/delete:
+    post:
+      summary: Elimina una captura de un dia de pesca
+      operationId: deleteFishingDayCatch
+      tags:
+        - FishingDays
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InDeleteFishingDayCatchRequest'
+      responses:
+        '200':
+          description: ID de la captura eliminada
+          content:
+            application/json:
+              schema:
+                type: integer
+        '404':
+          description: Captura no encontrada
+  /fishingDay/list:
+    get:
+      summary: Lista dias de pesca con caña con paginacion y filtros
+      operationId: fishingDayListGet
+      tags:
+        - FishingDays
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: zona
+          in: query
+          schema:
+            type: string
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            default: id
+      responses:
+        '200':
+          description: Lista paginada de dias de pesca con caña
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageFishingDayResponse'
+  /fishingDay/year/{year}:
+    get:
+      summary: Obtiene todos los fishing days de un año para el calendario
+      operationId: getFishingDaysByYear
+      tags:
+        - FishingDays
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de dias de pesca con caña del año
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FishingDayResponse'
+        '400':
+          description: Año inválido
+  /fishingDay/{id}:
+    get:
+      summary: Obtiene un dia de pesca por ID
+      operationId: getFishingDay
+      tags:
+        - FishingDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle del dia de pesca
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FishingDayDetailsResponse'
+        '404':
+          description: Dia de pesca no encontrado
+    delete:
+      summary: Elimina un dia de pesca por ID
+      operationId: deleteFishingDay
+      tags:
+        - FishingDays
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Dia de pesca eliminado
+        '404':
+          description: Dia de pesca no encontrado
+        '409':
+          description: El dia de pesca tiene capturas asociadas y no se puede eliminar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /geographicalLocation:
+    get:
+      summary: Obtiene todas las ubicaciones geograficas
+      tags:
+        - Geographic
+      responses:
+        '200':
+          description: Lista de ubicaciones geograficas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GeographicalLocationResponse'
+    post:
+      summary: Crear una nueva ubicacion geografica
+      operationId: createGeographicalLocation
+      tags:
+        - Geographic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateGeographicalLocationRequest'
+      responses:
+        '201':
+          description: ID de la ubicacion geografica creada
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error en la creacion
+    put:
+      summary: Actualizar una ubicacion geografica existente
+      operationId: editGeographicalLocation
+      tags:
+        - Geographic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InEditGeographicalLocationRequest'
+      responses:
+        '200':
+          description: ID de la ubicacion geografica actualizada
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al actualizar
+  /geographicalLocation/delete:
+    post:
+      summary: Eliminar una ubicacion geografica
+      operationId: deleteGeographicalLocation
+      tags:
+        - Geographic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InDeleteGeographicalLocationRequest'
+      responses:
+        '200':
+          description: ID de la ubicacion geografica eliminada
+          content:
+            application/json:
+              schema:
+                type: integer
+        '400':
+          description: Error al eliminar
+  /configuration/list:
+    get:
+      summary: Lista configuraciones con paginacion
+      operationId: configurationListGet
+      tags:
+        - Configuration
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: sortDirection
+          in: query
+          schema:
+            type: string
+            default: asc
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            default: id
+      responses:
+        '200':
+          description: Lista paginada de configuraciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageConfigurationResponse'
+
+  /configuration:
+    get:
+      summary: Obtiene la lista de todas las configuraciones
+      operationId: getConfigurationList
+      tags:
+        - Configuration
+      responses:
+        '200':
+          description: Lista de configuraciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GetConfigurationResponse'
+    post:
+      summary: Crea una nueva configuracion
+      operationId: createConfiguration
+      tags:
+        - Configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InCreateConfigurationRequest'
+      responses:
+        '201':
+          description: Configuracion creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetConfigurationResponse'
+        '400':
+          description: Error en la creacion
+
+  /configuration/{id}:
+    put:
+      summary: Actualiza una configuracion existente
+      operationId: updateConfiguration
+      tags:
+        - Configuration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InUpdateConfigurationRequest'
+      responses:
+        '200':
+          description: Configuracion actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetConfigurationResponse'
+        '404':
+          description: Configuracion no encontrada
+    delete:
+      summary: Elimina una configuracion por ID
+      operationId: deleteConfiguration
+      tags:
+        - Configuration
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Configuracion eliminada
+        '404':
+          description: Configuracion no encontrada
+        '409':
+          description: La configuracion tiene registros de inmersion o pesca asociados y no se puede eliminar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /gestor/:
+    get:
+      summary: Devuelve el numero total de registros (security)
+      tags:
+        - Gestor
+      responses:
+        '200':
+          description: Numero total de registros
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Error en la operacion
+
+    put:
+      summary: Guarda ultima seguridad (saveLastSecurity)
+      tags:
+        - Gestor
+      responses:
+        '200':
+          description: Numero total de registros guardados
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Error en la operacion
+
+  /gestor/upload:
+    post:
+      summary: Procesa un archivo Excel
+      tags:
+        - Gestor
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Archivo procesado correctamente
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Archivo vacio o error en la carga
+        '500':
+          description: Error interno al procesar el archivo
+  /api/images/upload:
+    post:
+      summary: Subir una imagen
+      operationId: uploadImage
+      tags:
+        - Images
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+                - type
+                - name
+              properties:
+                file:
+                  type: string
+                  format: binary
+                type:
+                  type: string
+                  enum: ["fish/", "site/"]
+                  description: "Tipo de imagen: 'fish/' o 'site/'"
+                name:
+                  type: string
+                  pattern: '^[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?$'
+                  description: "Nombre para renombrar el archivo (sin extension). Es el ID de la entidad y determina el nombre final: {type}/{name}.jpg. Si se envia con extension se ignora. Volver a subir una imagen con el mismo ID reemplaza la anterior."
+      responses:
+        '200':
+          description: Imagen subida con exito
+          content:
+            text/plain:
+              schema:
+                type: string
+        '400':
+          description: Solicitud invalida (archivo vacio, tipo invalido, etc.)
+        '500':
+          description: Error al subir la imagen
+
+  /api/images:
+    get:
+      summary: Obtener una imagen por tipo y nombre
+      operationId: getImage
+      tags:
+        - Images
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: ["fish/", "site/"]
+          description: "Tipo de imagen: 'fish/' o 'site/'"
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+          description: "Nombre del archivo (incluyendo extension)"
+      responses:
+        '200':
+          description: Imagen devuelta correctamente
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/svg+xml:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Solicitud invalida (tipo no permitido, nombre invalido, etc.)
+        '404':
+          description: Imagen no encontrada
+  /windwu/data/week:
+    post:
+      summary: Obtiene los datos horarios de viento de la semana (paginados)
+      tags:
+        - Windwu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InGetDataWeekRequest'
+      responses:
+        '200':
+          description: Datos horarios de viento con paginacion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutGetDataWeekResponse'
+
+  /windwu/data/week/summary:
+    post:
+      summary: Obtiene el resumen semanal de viento (medias mañana y tarde)
+      tags:
+        - Windwu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InGetDataWeekRequest'
+      responses:
+        '200':
+          description: Resumen semanal de viento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutGetDataWeekSummaryResponse'
+
+
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    SeaBackgroundEnum:
+      type: integer
+      enum: [ 1, 2, 3, 4, 5 ]
+      x-enum-varnames:
+        - VERY_GOOD
+        - GOOD
+        - FAIR
+        - BAD
+        - VERY_BAD
+      x-enum-descriptions:
+        - sin mar de fondo
+        - un poco de arrastre
+        - arrastre medio
+        - mucho arrastre
+        - muy malo
+
+    AssessmentEnum:
+      type: integer
+      enum: [ 1, 2, 3, 4, 5 ]
+      x-enum-varnames:
+        - VERY_GOOD
+        - GOOD
+        - FAIR
+        - BAD
+        - VERY_BAD
+      x-enum-descriptions:
+        - muy bueno
+        - bueno
+        - regular
+        - malo
+        - muy malo
+
+    PresenceOfJellyfishEnum:
+      type: integer
+      enum: [ 1, 2, 3 ]
+      x-enum-varnames:
+        - NONE
+        - PRESENT
+        - MANY
+      x-enum-descriptions:
+        - sin medusas
+        - con medusas
+        - muchas medusas
+
+    WaterVisibilityEnum:
+      type: integer
+      enum: [ 1, 2, 3, 4 ]
+      x-enum-varnames:
+        - VERY_GOOD
+        - GOOD
+        - BAD
+        - VERY_BAD
+      x-enum-descriptions:
+        - muy buena
+        - buena
+        - mala
+        - muy mala
+
+    FishGrassEnum:
+      type: integer
+      enum: [ 1, 2, 3]
+      x-enum-varnames:
+        - NONE
+        - MEDIUM
+        - HIGH
+      x-enum-descriptions:
+        - Sin pez pasto
+        - Medio
+        - Mucho pez pasto
+
+    PresencePlasticEnum:
+      type: integer
+      enum: [ 1, 2, 3, 4 ]
+      x-enum-varnames:
+        - NONE
+        - LOW
+        - MEDIUM
+        - HIGH
+      x-enum-descriptions:
+        - sin plástico
+        - un poco de plástico
+        - medio plástico
+        - mucho plástico
+
+    InGetDataWeekRequest:
+      type: object
+      properties:
+        page:
+          type: integer
+        size:
+          type: integer
+        idWindguru:
+          type: integer
+        fromYear:
+          type: integer
+        fromMonth:
+          type: integer
+        fromDay:
+          type: integer
+        toYear:
+          type: integer
+        toMonth:
+          type: integer
+        toDay:
+          type: integer
+
+    OutGetDataWeekResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutGetData'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    OutGetDataWeekSummaryResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutGetDataMedia'
+
+    OutGetData:
+      type: object
+      properties:
+        month: { type: integer }
+        day: { type: integer }
+        dayOfYear: { type: integer }
+        year: { type: integer }
+        idWindguru: { type: integer }
+        timeOfDay: { type: string }
+        wind: { type: integer }
+        windDirection: { type: number, format: double }
+        gustsOfWind: { type: number, format: double }
+        waveHeight: { type: number, format: double }
+        wavePeriod: { type: integer }
+        waveDirection: { type: integer }
+        earthTemperature: { type: integer }
+        waterTemperature: { type: string }
+        f1: { type: integer }
+        description1: { type: string }
+        f2: { type: integer }
+        description2: { type: string }
+
+    OutGetDataMedia:
+      type: object
+      properties:
+        month: { type: integer }
+        day: { type: integer }
+        dayOfYear: { type: integer }
+        year: { type: integer }
+        idWindguru: { type: integer }
+        timeOfDay: { type: integer }
+        category: { type: string }
+        minWinter: { type: integer }
+        maxWinter: { type: integer }
+        windDirection: { type: number, format: double }
+        minGustsOfWind: { type: number, format: double }
+        maxGustsOfWind: { type: number, format: double }
+        minWaveHeight: { type: number, format: double }
+        maxWaveHeight: { type: number, format: double }
+        minWavePeriod: { type: integer }
+        maxWavePeriod: { type: integer }
+        waveDirection: { type: integer }
+        minEarthTemperature: { type: integer }
+        maxEarthTemperature: { type: integer }
+        minWaterTemperature: { type: string }
+        maxWaterTemperature: { type: string }
+        f: { type: integer }
+        description: { type: string }
+
+    Pagination:
+      type: object
+      properties:
+        totalPages: { type: integer }
+        totalElements: { type: integer }
+        size: { type: integer }
+        number: { type: integer }
+        numberOfElements: { type: integer }
+        isLast: { type: boolean }
+        isFirst: { type: boolean }
+        isEmpty: { type: boolean }
+    GeographicalLocationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        site:
+          type: string
+        name:
+          type: string
+        idWindguru:
+          type: integer
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        zoom:
+          type: number
+          format: double
+    InCreateGeographicalLocationRequest:
+      type: object
+      required:
+        - site
+        - name
+      properties:
+        site:
+          type: string
+          minLength: 1
+          nullable: false
+        name:
+          type: string
+          minLength: 1
+          nullable: false
+        idWindguru:
+          type: integer
+          nullable: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        zoom:
+          type: number
+          format: double
+          nullable: true
+    InEditGeographicalLocationRequest:
+      type: object
+      required:
+        - id
+        - site
+        - name
+      properties:
+        id:
+          type: integer
+        site:
+          type: string
+          minLength: 1
+          nullable: false
+        name:
+          type: string
+          minLength: 1
+          nullable: false
+        idWindguru:
+          type: integer
+          nullable: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+        zoom:
+          type: number
+          format: double
+          nullable: true
+    InDeleteGeographicalLocationRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+    InCreateFishRequest:
+      type: object
+      required:
+        - name
+        - site
+      properties:
+        name:
+          type: string
+          minLength: 1
+          nullable: false
+        site:
+          type: string
+          minLength: 1
+          nullable: false
+        firstSighting:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el primer avistamiento de la temporada. Opcional: si no se informa se guarda 'NA'"
+        firstLast:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el ultimo avistamiento de la temporada. Opcional: si no se informa se guarda 'NA'"
+        startSeason:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el inicio de la veda. Opcional: si no se informa se guarda 'NA'"
+        endSeason:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el final de la veda. Opcional: si no se informa se guarda 'NA'"
+        firstLifeWarning:
+          type: string
+          pattern: '^(\d{2}/\d{2}(/\d{4})?|NA)?$'
+          example: "03/06"
+          description: "Fecha del primer avistamiento en la vida. Formatos admitidos: dd/MM o dd/MM/yyyy. Opcional: si no se informa se guarda 'NA'"
+    InCreateFishingRequest:
+      type: object
+      properties:
+        fishId:
+          type: integer
+        caught:
+          type: boolean
+        name:
+          type: string
+        site:
+          type: string
+        notes:
+          type: string
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        idDiveDay:
+          type: integer
+        sightingTime:
+          type: string
+
+    InEditFishingRequest:
+      type: object
+      required:
+        - fishingId
+        - fishId
+        - weight
+        - latitude
+        - longitude
+        - latitudeImg
+        - longitudeImg
+        - idDiveDay
+      properties:
+        fishingId:
+          type: integer
+        fishId:
+          type: integer
+        caught:
+          type: boolean
+        name:
+          type: string
+        site:
+          type: string
+        notes:
+          type: string
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        idDiveDay:
+          type: integer
+        sightingTime:
+          type: string
+        date:
+          type: string
+
+    InDeleteFishingRequest:
+      type: object
+      properties:
+        fishingId:
+          type: integer
+
+    FishingDetailsResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        notes:
+          type: string
+        caught:
+          type: boolean
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        fishId:
+          type: integer
+        name:
+          type: string
+        site:
+          type: string
+        firstSighting:
+          type: string
+        firstLast:
+          type: string
+        startSeason:
+          type: string
+        endSeason:
+          type: string
+        firstLifeWarning:
+          type: string
+        geographieId:
+          type: integer
+        geographieName:
+          type: string
+        geographieSite:
+          type: string
+        sightingTime:
+          type: string
+    PageDiveDayResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiveDayResponse'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+
+    PageFishingDayResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/FishingDayResponse'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+    PageConfigurationResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/GetConfigurationResponse'
+        totalElements:
+          type: integer
+        totalPages:
+          type: integer
+        size:
+          type: integer
+        number:
+          type: integer
+    GetConfigurationResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        active:
+          type: boolean
+        idWindguru:
+          type: integer
+        idAemet:
+          type: string
+
+    InCreateConfigurationRequest:
+      type: object
+      required:
+        - active
+      properties:
+        active:
+          type: boolean
+        idWindguru:
+          type: integer
+          nullable: true
+        idAemet:
+          type: string
+          nullable: true
+
+    InUpdateConfigurationRequest:
+      type: object
+      required:
+        - active
+      properties:
+        active:
+          type: boolean
+        idWindguru:
+          type: integer
+          nullable: true
+        idAemet:
+          type: string
+          nullable: true
+
+    GetFishResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        site:
+          type: string
+        firstSighting:
+          type: string
+        firstLast:
+          type: string
+        startSeason:
+          type: string
+        endSeason:
+          type: string
+        firstLifeWarning:
+          type: string
+
+    InEditFishRequest:
+      type: object
+      required:
+        - id
+        - name
+        - site
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        site:
+          type: string
+        firstSighting:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el primer avistamiento de la temporada. Opcional: si no se informa se guarda 'NA'"
+        firstLast:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el ultimo avistamiento de la temporada. Opcional: si no se informa se guarda 'NA'"
+        startSeason:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el inicio de la veda. Opcional: si no se informa se guarda 'NA'"
+        endSeason:
+          type: string
+          pattern: '^(\d{2}/\d{2}|NA)?$'
+          example: "20/05"
+          description: "Fecha en formato dd/MM para el final de la veda. Opcional: si no se informa se guarda 'NA'"
+        firstLifeWarning:
+          type: string
+          pattern: '^(\d{2}/\d{2}(/\d{4})?|NA)?$'
+          example: "03/06"
+          description: "Fecha del primer avistamiento en la vida. Formatos admitidos: dd/MM o dd/MM/yyyy. Opcional: si no se informa se guarda 'NA'"
+
+    GetFishDetailsResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        firstSighting:
+          type: string
+        firstLast:
+          type: string
+        fishingList:
+          type: array
+          items:
+            $ref: '#/components/schemas/FishingLocationResponse'
+
+    FishingLocationResponse:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+
+    InCreateDailyDivingRequest:
+      type: object
+      required:
+        - day
+        - month
+        - year
+        - beginning
+        - end
+        - assessment
+        - idGeographicLocation
+        - jellyfish
+        - visibility
+        - seaBackground
+        - fishGrass
+        - presencePlastic
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 366
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+          minimum: 1000
+          maximum: 9999
+        beginning:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        end:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        notes:
+          type: string
+        assessment:
+          $ref: '#/components/schemas/AssessmentEnum'
+        idGeographicLocation:
+          type: integer
+        jellyfish:
+          $ref: '#/components/schemas/PresenceOfJellyfishEnum'
+        visibility:
+          $ref: '#/components/schemas/WaterVisibilityEnum'
+        seaBackground:
+          $ref: '#/components/schemas/SeaBackgroundEnum'
+        fishGrass:
+          $ref: '#/components/schemas/FishGrassEnum'
+        presencePlastic:
+          $ref: '#/components/schemas/PresencePlasticEnum'
+
+    InUpdateDailyDivingRequest:
+      type: object
+      required:
+        - day
+        - month
+        - year
+        - beginning
+        - end
+        - assessment
+        - idGeographicLocation
+        - jellyfish
+        - visibility
+        - seaBackground
+        - fishGrass
+        - presencePlastic
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 366
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+          minimum: 1000
+          maximum: 9999
+        beginning:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        end:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        notes:
+          type: string
+        assessment:
+          $ref: '#/components/schemas/AssessmentEnum'
+        idGeographicLocation:
+          type: integer
+        jellyfish:
+          $ref: '#/components/schemas/PresenceOfJellyfishEnum'
+        visibility:
+          $ref: '#/components/schemas/WaterVisibilityEnum'
+        seaBackground:
+          $ref: '#/components/schemas/SeaBackgroundEnum'
+        fishGrass:
+          $ref: '#/components/schemas/FishGrassEnum'
+        presencePlastic:
+          $ref: '#/components/schemas/PresencePlasticEnum'
+        idWindguru:
+          type: integer
+
+    DiveDayDetailsResponse:
+      type: object
+      properties:
+        diveDayId:
+          type: integer
+        day:
+          type: integer
+        month:
+          type: integer
+        year:
+          type: integer
+        beginning:
+          type: string
+        end:
+          type: string
+        jellyfish:
+          $ref: '#/components/schemas/PresenceOfJellyfishEnum'
+        visibility:
+          $ref: '#/components/schemas/WaterVisibilityEnum'
+        seaBackground:
+          $ref: '#/components/schemas/SeaBackgroundEnum'
+        fishGrass:
+          $ref: '#/components/schemas/FishGrassEnum'
+        assessment:
+          $ref: '#/components/schemas/AssessmentEnum'
+        presencePlastic:
+          $ref: '#/components/schemas/PresencePlasticEnum'
+        notes:
+          type: string
+        geographicalLocationResponse:
+          $ref: '#/components/schemas/GeographicalLocationResponse'
+        tideTableResponse:
+          $ref: '#/components/schemas/TideTableResponse'
+        windConditionsList:
+          type: array
+          items:
+            $ref: '#/components/schemas/WindConditionResponse'
+        fishingList:
+          type: array
+          items:
+            $ref: '#/components/schemas/FishingResponse'
+
+    DiveDayResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        site:
+          type: string
+        assessment:
+          type: string
+
+    FishingDayResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        site:
+          type: string
+        assessment:
+          type: string
+
+    FishingResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        notes:
+          type: string
+        caught:
+          type: boolean
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        name:
+          type: string
+        site:
+          type: string
+        nameFish:
+          type: string
+        fishId:
+          type: integer
+        sightingTime:
+          type: string
+
+    TideTableResponse:
+      type: object
+      properties:
+        day:
+          type: integer
+        month:
+          type: integer
+        year:
+          type: integer
+        site:
+          type: integer
+        moonPhase:
+          type: integer
+        coefficient0H:
+          type: integer
+        coefficient12H:
+          type: integer
+        morningHighTideTime:
+          type: string
+        morningHighTideHeight:
+          type: string
+        afternoonHighTideTime:
+          type: string
+        afternoonHighTideHeight:
+          type: string
+        morningLowTideTime:
+          type: string
+        morningLowTideHeight:
+          type: string
+        afternoonLowTideTime:
+          type: string
+        afternoonLowTideHeight:
+          type: string
+
+    WindConditionResponse:
+      type: object
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        day:
+          type: integer
+        dayOfYear:
+          type: integer
+        site:
+          type: string
+        timeOfDay:
+          type: integer
+        wind:
+          type: integer
+        windDirection:
+          type: integer
+        windDirectionNM:
+          type: string
+        gustsOfWind:
+          type: integer
+        waveHeight:
+          type: string
+        wavePeriod:
+          type: integer
+        waveDirection:
+          type: string
+        waveDirectionNM:
+          type: string
+        earthTemperature:
+          type: integer
+        waterTemperature:
+          type: string
+        conditionCode:
+          type: integer
+        conditionDescription:
+          type: string
+
+    FishingLocationTypeEnum:
+      type: string
+      enum: [RIA, DOCK, SEA]
+
+    InCreateFishingDayRequest:
+      type: object
+      required:
+        - day
+        - month
+        - year
+        - beginning
+        - end
+        - assessment
+        - idGeographicLocation
+        - fishingLocationType
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          maximum: 366
+        month:
+          type: integer
+          minimum: 1
+          maximum: 12
+        year:
+          type: integer
+          minimum: 1000
+          maximum: 9999
+        beginning:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        end:
+          type: string
+          pattern: "\\d{1,2}:\\d{2}"
+        notes:
+          type: string
+        assessment:
+          $ref: '#/components/schemas/AssessmentEnum'
+        idGeographicLocation:
+          type: integer
+        fishingLocationType:
+          $ref: '#/components/schemas/FishingLocationTypeEnum'
+
+    InCreateFishingDayCatchRequest:
+      type: object
+      required:
+        - fishId
+        - notes
+        - latitude
+        - longitude
+        - latitudeImg
+        - longitudeImg
+        - idFishingDay
+        - sightingTime
+        - idBait
+      properties:
+        fishId:
+          type: integer
+        caught:
+          type: boolean
+        notes:
+          type: string
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        idFishingDay:
+          type: integer
+        sightingTime:
+          type: string
+        idBait:
+          type: integer
+
+    InEditFishingDayCatchRequest:
+      type: object
+      required:
+        - idFishingDayCatch
+        - fishId
+        - notes
+        - latitude
+        - longitude
+        - latitudeImg
+        - longitudeImg
+        - sightingTime
+        - idBait
+      properties:
+        idFishingDayCatch:
+          type: integer
+        fishId:
+          type: integer
+        caught:
+          type: boolean
+        notes:
+          type: string
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        sightingTime:
+          type: string
+        idBait:
+          type: integer
+
+    InDeleteFishingDayCatchRequest:
+      type: object
+      required:
+        - fishingDayCatchId
+      properties:
+        fishingDayCatchId:
+          type: integer
+
+    BaitResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    FishingDayCatchResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        fishId:
+          type: integer
+        name:
+          type: string
+        site:
+          type: string
+        geographicalLocationId:
+          type: integer
+        idFishingDay:
+          type: integer
+        caught:
+          type: boolean
+        weight:
+          type: number
+          format: double
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        latitudeImg:
+          type: number
+          format: double
+        longitudeImg:
+          type: number
+          format: double
+        sightingTime:
+          type: string
+        notes:
+          type: string
+        idBait:
+          type: integer
+        bait:
+          type: string
+
+    FishingDayDetailsResponse:
+      type: object
+      properties:
+        fishingDayId:
+          type: integer
+        day:
+          type: integer
+        month:
+          type: integer
+        year:
+          type: integer
+        beginning:
+          type: string
+        end:
+          type: string
+        assessment:
+          $ref: '#/components/schemas/AssessmentEnum'
+        notes:
+          type: string
+        fishingLocationType:
+          $ref: '#/components/schemas/FishingLocationTypeEnum'
+        geographicalLocationResponse:
+          $ref: '#/components/schemas/GeographicalLocationResponse'
+        tideTableResponse:
+          $ref: '#/components/schemas/TideTableResponse'
+        windConditionsList:
+          type: array
+          items:
+            $ref: '#/components/schemas/WindConditionResponse'
+        catches:
+          type: array
+          items:
+            $ref: '#/components/schemas/FishingDayCatchResponse'
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "JWT access token. Use POST /auth/login to obtain the token."

@@ -1,0 +1,28 @@
+{
+  "case": "create_fish",
+  "identity": "user",
+  "request": {
+    "body": {
+      "name": "Lubina",
+      "site": "RIA"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/fish",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "message": "Ya existe un pez con el nombre 'Lubina' en el sitio 'RIA'"
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 404
+  },
+  "variant": "duplicate"
+}

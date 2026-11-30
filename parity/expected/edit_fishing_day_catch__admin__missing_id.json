@@ -1,0 +1,33 @@
+{
+  "case": "edit_fishing_day_catch",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "fishId": "<id>",
+      "idBait": 1,
+      "idFishingDayCatch": 999999,
+      "latitude": 43.355,
+      "latitudeImg": 43.3550002,
+      "longitude": -8.405,
+      "longitudeImg": -8.4050002,
+      "notes": "baseline edit",
+      "sightingTime": "10:30",
+      "weight": 2.6
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/fishingDay/catch/edit",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 404
+  },
+  "variant": "missing_id"
+}

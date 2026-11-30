@@ -1,0 +1,28 @@
+{
+  "case": "auth_login",
+  "identity": "user",
+  "request": {
+    "body": {
+      "password": "wrong-password",
+      "username": "unknown-user"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/auth/login",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "error": "Invalid username or password"
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 401
+  },
+  "variant": "happy"
+}

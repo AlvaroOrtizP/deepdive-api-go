@@ -1,0 +1,14 @@
+# Contexto de build mínimo: solo lo necesario para compilar la API.
+.git
+bin/
+.env
+.env.*
+*.log
+*.pyc
+__pycache__/
+parity/
+docs/
+Dockerfile
+docker-compose.yml
+README.md
+AGENTS.md

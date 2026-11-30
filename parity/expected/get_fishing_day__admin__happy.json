@@ -1,0 +1,139 @@
+{
+  "case": "get_fishing_day",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/fishingDay/1",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "assessment": 4,
+      "beginning": "09:00",
+      "catches": [
+        {
+          "bait": null,
+          "caught": true,
+          "fishId": "<id>",
+          "geographicalLocationId": "<id>",
+          "id": "<id>",
+          "idBait": null,
+          "idFishingDay": null,
+          "latitude": 43.355,
+          "latitudeImg": 43.3550002,
+          "longitude": -8.405,
+          "longitudeImg": -8.4050002,
+          "name": "Lubina Editada",
+          "notes": "baseline",
+          "sightingTime": "10:30",
+          "site": "RIA",
+          "weight": 2.5
+        },
+        {
+          "bait": null,
+          "caught": false,
+          "fishId": "<id>",
+          "geographicalLocationId": "<id>",
+          "id": "<id>",
+          "idBait": null,
+          "idFishingDay": null,
+          "latitude": 43.355,
+          "latitudeImg": 43.3550002,
+          "longitude": -8.405,
+          "longitudeImg": -8.4050002,
+          "name": "Lubina Editada",
+          "notes": "baseline",
+          "sightingTime": "10:30",
+          "site": "RIA",
+          "weight": 2.5
+        }
+      ],
+      "day": 15,
+      "end": "13:00",
+      "fishingDayId": "<id>",
+      "fishingLocationType": "RIA",
+      "geographicalLocationResponse": {
+        "id": "<id>",
+        "idWindguru": 1,
+        "latitude": 43.355,
+        "longitude": -8.405,
+        "name": "A Coruna",
+        "site": "RIA",
+        "zoom": 16.5
+      },
+      "month": 6,
+      "notes": "baseline",
+      "tideTableResponse": {
+        "afternoonHighTideHeight": null,
+        "afternoonHighTideTime": "12:00",
+        "afternoonLowTideHeight": null,
+        "afternoonLowTideTime": "18:00",
+        "coefficient0H": 50,
+        "coefficient12H": 60,
+        "day": 15,
+        "month": 6,
+        "moonPhase": 1,
+        "morningHighTideHeight": null,
+        "morningHighTideTime": "06:00",
+        "morningLowTideHeight": null,
+        "morningLowTideTime": "00:00",
+        "site": null,
+        "year": 2024
+      },
+      "windConditionsList": [
+        {
+          "conditionCode": null,
+          "conditionDescription": "Sunny",
+          "day": 15,
+          "dayOfYear": 167,
+          "earthTemperature": 18,
+          "gustsOfWind": 18,
+          "month": 6,
+          "site": null,
+          "timeOfDay": null,
+          "waterTemperature": "19",
+          "waveDirection": "280",
+          "waveDirectionNM": null,
+          "waveHeight": "1.5",
+          "wavePeriod": 8,
+          "wind": 12,
+          "windDirection": 270,
+          "windDirectionNM": null,
+          "year": 2024
+        },
+        {
+          "conditionCode": null,
+          "conditionDescription": "Cloudy",
+          "day": 15,
+          "dayOfYear": 167,
+          "earthTemperature": 19,
+          "gustsOfWind": 21,
+          "month": 6,
+          "site": null,
+          "timeOfDay": null,
+          "waterTemperature": "19",
+          "waveDirection": "290",
+          "waveDirectionNM": null,
+          "waveHeight": "1.8",
+          "wavePeriod": 9,
+          "wind": 15,
+          "windDirection": 280,
+          "windDirectionNM": null,
+          "year": 2024
+        }
+      ],
+      "year": 2024
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

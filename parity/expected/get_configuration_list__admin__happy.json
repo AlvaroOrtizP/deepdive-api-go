@@ -1,0 +1,36 @@
+{
+  "case": "get_configuration_list",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/configuration",
+    "query": {}
+  },
+  "response": {
+    "body": [
+      {
+        "active": true,
+        "id": "<id>",
+        "idAemet": "AEMET-1",
+        "idWindguru": 1
+      },
+      {
+        "active": true,
+        "id": "<id>",
+        "idAemet": "AEMET-2",
+        "idWindguru": 2
+      }
+    ],
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

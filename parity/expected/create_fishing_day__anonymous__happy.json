@@ -1,0 +1,30 @@
+{
+  "case": "create_fishing_day",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "assessment": 1,
+      "beginning": "10:00",
+      "day": 15,
+      "end": "11:00",
+      "fishingLocationType": "RIA",
+      "idGeographicLocation": 1,
+      "month": 6,
+      "year": 2024
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/fishingDay",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

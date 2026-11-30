@@ -1,0 +1,25 @@
+{
+  "case": "delete_geographical_location",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "id": "<id>"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/geographicalLocation/delete",
+    "query": {}
+  },
+  "response": {
+    "body": 2,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

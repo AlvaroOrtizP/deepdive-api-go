@@ -1,0 +1,81 @@
+# Stack local: BD de paridad (Fase 0), BD del API Go y el API Go (Fase 1+).
+#
+#   docker compose up -d --wait parity-db          # solo el arnés de paridad
+#   docker compose up -d --build                   # BD Go + API Go
+#
+# La BD de paridad se siembra con los ficheros de parity/fixtures/schema.
+# La BD del API Go es independiente: goose aplicará el esquema al arrancar.
+services:
+  parity-db:
+    image: postgres:16-alpine
+    container_name: deepdive-parity-db
+    environment:
+      POSTGRES_DB: deepdive_parity
+      POSTGRES_USER: deepdive
+      POSTGRES_PASSWORD: deepdive
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "55432:5432"
+    volumes:
+      - ./parity/fixtures/schema:/docker-entrypoint-initdb.d:ro
+      - parity-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deepdive -d deepdive_parity"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  app-db:
+    image: postgres:16-alpine
+    container_name: deepdive-go-db
+    environment:
+      POSTGRES_DB: ${GO_POSTGRES_DB:-deepdive_go}
+      POSTGRES_USER: ${GO_POSTGRES_USER:-deepdive}
+      POSTGRES_PASSWORD: ${GO_POSTGRES_PASSWORD:-deepdive}
+    ports:
+      - "${GO_POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - app-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${GO_POSTGRES_USER:-deepdive} -d ${GO_POSTGRES_DB:-deepdive_go}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build: .
+    container_name: deepdive-go-api
+    restart: unless-stopped
+    depends_on:
+      app-db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      URL: postgres://app-db:5432/${GO_POSTGRES_DB:-deepdive_go}?sslmode=disable
+      DB_USERNAME: ${GO_POSTGRES_USER:-deepdive}
+      DB_PASSWORD: ${GO_POSTGRES_PASSWORD:-deepdive}
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-secure-32-char-secret-key-for-dev-only}
+      JWT_EXPIRATION: 86400000
+      JWT_REFRESH_EXPIRATION: 604800000
+      JWT_COOKIE_DOMAIN: localhost
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost:80}
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-true}
+      LOCAL_AUTH_BYPASS: ${LOCAL_AUTH_BYPASS:-false}
+      LOCAL_AUTH_BYPASS_LOOPBACK_ONLY: ${LOCAL_AUTH_BYPASS_LOOPBACK_ONLY:-true}
+      APP_PROFILE: ${APP_PROFILE:-}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10MB}
+      MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-12MB}
+      SUPABASE_URL: ${SUPABASE_URL:-http://localhost:54321}
+      SUPABASE_KEY: ${SUPABASE_KEY:-dummy-local-parity-key}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  parity-db-data:
+  app-db-data:

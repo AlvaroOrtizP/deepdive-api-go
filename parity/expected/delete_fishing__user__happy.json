@@ -1,0 +1,24 @@
+{
+  "case": "delete_fishing",
+  "identity": "user",
+  "request": {
+    "body": {
+      "fishingId": "<id>"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/fishing/delete",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

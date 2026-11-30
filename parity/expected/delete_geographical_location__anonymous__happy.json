@@ -1,0 +1,23 @@
+{
+  "case": "delete_geographical_location",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "id": "<id>"
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/geographicalLocation/delete",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

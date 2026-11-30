@@ -1,0 +1,31 @@
+{
+  "case": "windwu_data_week_post",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "fromDay": 15,
+      "fromMonth": 6,
+      "fromYear": 2024,
+      "idWindguru": 1,
+      "page": 0,
+      "size": 10,
+      "toDay": 15,
+      "toMonth": 6,
+      "toYear": 2024
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/windwu/data/week",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

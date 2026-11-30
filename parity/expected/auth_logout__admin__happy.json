@@ -1,0 +1,29 @@
+{
+  "case": "auth_logout",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/auth/logout",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "message": "Logged out successfully"
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json",
+      "set-cookie": [
+        "01 Jan 1970 00:00:10 GMT;Path=/auth;HttpOnly;SameSite=Lax",
+        "refresh_token=<token>;Max-Age=0;Expires=Thu"
+      ]
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

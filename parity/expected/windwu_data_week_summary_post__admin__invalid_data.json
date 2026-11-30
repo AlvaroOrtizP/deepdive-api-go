@@ -1,0 +1,32 @@
+{
+  "case": "windwu_data_week_summary_post",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "fromDay": 15,
+      "fromMonth": 99,
+      "fromYear": 2024,
+      "idWindguru": 1,
+      "page": 0,
+      "size": 10,
+      "toDay": 15,
+      "toMonth": 6,
+      "toYear": 2024
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/windwu/data/week/summary",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "invalid_data"
+}

@@ -1,0 +1,86 @@
+{
+  "case": "windwu_data_week_summary_post",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "fromDay": 15,
+      "fromMonth": 6,
+      "fromYear": 2024,
+      "idWindguru": 1,
+      "page": 0,
+      "size": 10,
+      "toDay": 15,
+      "toMonth": 6,
+      "toYear": 2024
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/windwu/data/week/summary",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "data": [
+        {
+          "category": null,
+          "day": 15,
+          "dayOfYear": 167,
+          "description": "Sunny",
+          "f": 1,
+          "idWindguru": 1,
+          "maxEarthTemperature": 18,
+          "maxGustsOfWind": 18.5,
+          "maxWaterTemperature": "19",
+          "maxWaveHeight": 1.5,
+          "maxWavePeriod": 8,
+          "maxWinter": 12,
+          "minEarthTemperature": 18,
+          "minGustsOfWind": 18.5,
+          "minWaterTemperature": "19",
+          "minWaveHeight": 1.5,
+          "minWavePeriod": 8,
+          "minWinter": 12,
+          "month": 6,
+          "timeOfDay": 1,
+          "waveDirection": 280,
+          "windDirection": 270.0,
+          "year": 2024
+        },
+        {
+          "category": null,
+          "day": 15,
+          "dayOfYear": 167,
+          "description": "Cloudy",
+          "f": 2,
+          "idWindguru": 1,
+          "maxEarthTemperature": 19,
+          "maxGustsOfWind": 21.0,
+          "maxWaterTemperature": "19",
+          "maxWaveHeight": 1.8,
+          "maxWavePeriod": 9,
+          "maxWinter": 15,
+          "minEarthTemperature": 19,
+          "minGustsOfWind": 21.0,
+          "minWaterTemperature": "19",
+          "minWaveHeight": 1.8,
+          "minWavePeriod": 9,
+          "minWinter": 15,
+          "month": 6,
+          "timeOfDay": 2,
+          "waveDirection": 290,
+          "windDirection": 280.0,
+          "year": 2024
+        }
+      ]
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

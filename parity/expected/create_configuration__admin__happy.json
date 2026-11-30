@@ -1,0 +1,32 @@
+{
+  "case": "create_configuration",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "active": true,
+      "idAemet": "AEMET-3",
+      "idWindguru": 3
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/configuration",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "active": true,
+      "id": "<id>",
+      "idAemet": "AEMET-3",
+      "idWindguru": 3
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 201
+  },
+  "variant": "happy"
+}

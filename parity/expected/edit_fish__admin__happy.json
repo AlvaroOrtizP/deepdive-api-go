@@ -1,0 +1,27 @@
+{
+  "case": "edit_fish",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "id": "<id>",
+      "name": "Lubina Editada",
+      "site": "RIA"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "PUT",
+    "path": "/fish",
+    "query": {}
+  },
+  "response": {
+    "body": 1,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

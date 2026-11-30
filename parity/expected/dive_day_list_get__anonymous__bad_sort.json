@@ -1,0 +1,23 @@
+{
+  "case": "dive_day_list_get",
+  "identity": "anonymous",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "GET",
+    "path": "/dailyDiving/list",
+    "query": {
+      "sortDirection": "INVALID"
+    }
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "bad_sort"
+}

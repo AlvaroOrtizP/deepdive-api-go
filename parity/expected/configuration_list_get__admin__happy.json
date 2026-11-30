@@ -1,0 +1,42 @@
+{
+  "case": "configuration_list_get",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/configuration/list",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "content": [
+        {
+          "active": true,
+          "id": "<id>",
+          "idAemet": "AEMET-1",
+          "idWindguru": 1
+        },
+        {
+          "active": true,
+          "id": "<id>",
+          "idAemet": "AEMET-2",
+          "idWindguru": 2
+        }
+      ],
+      "number": 0,
+      "size": 10,
+      "totalElements": 2,
+      "totalPages": 1
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

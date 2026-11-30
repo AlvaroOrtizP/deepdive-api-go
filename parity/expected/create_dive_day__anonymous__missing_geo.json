@@ -1,0 +1,34 @@
+{
+  "case": "create_dive_day",
+  "identity": "anonymous",
+  "request": {
+    "body": {
+      "assessment": 1,
+      "beginning": "10:00",
+      "day": 15,
+      "end": "11:00",
+      "fishGrass": 1,
+      "idGeographicLocation": 999999,
+      "jellyfish": 1,
+      "month": 6,
+      "presencePlastic": 1,
+      "seaBackground": 1,
+      "visibility": 1,
+      "year": 2024
+    },
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/dailyDiving",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "missing_geo"
+}

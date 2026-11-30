@@ -1,0 +1,22 @@
+{
+  "case": "delete_fishing_day",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "DELETE",
+    "path": "/fishingDay/999999",
+    "query": {}
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "missing_id"
+}

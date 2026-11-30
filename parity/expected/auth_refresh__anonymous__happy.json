@@ -1,0 +1,24 @@
+{
+  "case": "auth_refresh",
+  "identity": "anonymous",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json"
+    },
+    "method": "POST",
+    "path": "/auth/refresh",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "error": "Invalid or expired refresh token"
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 401
+  },
+  "variant": "happy"
+}

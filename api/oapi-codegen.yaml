@@ -1,0 +1,9 @@
+# Configuración de oapi-codegen para DeepDive.
+# La especificación (api/swagger.yaml) es la fuente de verdad del contrato.
+#
+# Genera los modelos (DTOs). La interfaz de servidor chi se genera con
+# api/oapi-codegen-server.yaml (mismo paquete `api`).
+package: api
+output: internal/api/models.gen.go
+generate:
+  models: true

@@ -1,0 +1,28 @@
+{
+  "case": "auth_me",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/auth/me",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "roles": [
+        "ROLE_USER"
+      ],
+      "username": "parity-user"
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

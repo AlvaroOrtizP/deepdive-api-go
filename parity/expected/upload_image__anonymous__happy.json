@@ -1,0 +1,24 @@
+{
+  "case": "upload_image",
+  "identity": "anonymous",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "text/plain"
+    },
+    "method": "POST",
+    "path": "/api/images/upload",
+    "query": {
+      "name": "1",
+      "type": "fish/"
+    }
+  },
+  "response": {
+    "body": null,
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate"
+    },
+    "status": 403
+  },
+  "variant": "happy"
+}

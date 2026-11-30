@@ -1,0 +1,48 @@
+{
+  "case": "dive_day_list_get",
+  "identity": "admin",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/dailyDiving/list",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "content": [
+        {
+          "assessment": "2",
+          "date": "15/6/2024",
+          "id": "<id>",
+          "site": "A Coruna"
+        },
+        {
+          "assessment": "1",
+          "date": "15/6/2024",
+          "id": "<id>",
+          "site": "A Coruna"
+        },
+        {
+          "assessment": "1",
+          "date": "15/6/2024",
+          "id": "<id>",
+          "site": "A Coruna"
+        }
+      ],
+      "number": 0,
+      "size": 10,
+      "totalElements": 3,
+      "totalPages": 1
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

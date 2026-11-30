@@ -1,0 +1,28 @@
+{
+  "case": "create_geographical_location",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "name": "Sede Auxiliar",
+      "site": "SEA"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/geographicalLocation",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "message": "Conflicto de integridad con los datos existentes."
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 409
+  },
+  "variant": "happy"
+}

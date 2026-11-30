@@ -1,0 +1,40 @@
+{
+  "case": "get_fishing_day_catch_by_id",
+  "identity": "user",
+  "request": {
+    "body": null,
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "GET",
+    "path": "/fishingDay/catch/1",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "bait": "Lombriz",
+      "caught": true,
+      "fishId": "<id>",
+      "geographicalLocationId": "<id>",
+      "id": "<id>",
+      "idBait": 1,
+      "idFishingDay": null,
+      "latitude": 43.355,
+      "latitudeImg": 43.3550002,
+      "longitude": -8.405,
+      "longitudeImg": -8.4050002,
+      "name": "Lubina Editada",
+      "notes": "baseline",
+      "sightingTime": "10:30",
+      "site": "RIA",
+      "weight": 2.5
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

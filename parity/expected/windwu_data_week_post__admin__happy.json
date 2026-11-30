@@ -1,0 +1,86 @@
+{
+  "case": "windwu_data_week_post",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "fromDay": 15,
+      "fromMonth": 6,
+      "fromYear": 2024,
+      "idWindguru": 1,
+      "page": 0,
+      "size": 10,
+      "toDay": 15,
+      "toMonth": 6,
+      "toYear": 2024
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "POST",
+    "path": "/windwu/data/week",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "data": [
+        {
+          "day": 15,
+          "dayOfYear": 167,
+          "description1": "Sunny",
+          "description2": null,
+          "earthTemperature": 18,
+          "f1": 1,
+          "f2": null,
+          "gustsOfWind": 18.5,
+          "idWindguru": 1,
+          "month": 6,
+          "timeOfDay": "8",
+          "waterTemperature": "19",
+          "waveDirection": 280,
+          "waveHeight": 1.5,
+          "wavePeriod": 8,
+          "wind": 12,
+          "windDirection": 270.0,
+          "year": 2024
+        },
+        {
+          "day": 15,
+          "dayOfYear": 167,
+          "description1": "Cloudy",
+          "description2": null,
+          "earthTemperature": 19,
+          "f1": 2,
+          "f2": null,
+          "gustsOfWind": 21.0,
+          "idWindguru": 1,
+          "month": 6,
+          "timeOfDay": "13",
+          "waterTemperature": "19",
+          "waveDirection": 290,
+          "waveHeight": 1.8,
+          "wavePeriod": 9,
+          "wind": 15,
+          "windDirection": 280.0,
+          "year": 2024
+        }
+      ],
+      "pagination": {
+        "isEmpty": false,
+        "isFirst": true,
+        "isLast": true,
+        "number": 0,
+        "numberOfElements": 2,
+        "size": 10,
+        "totalElements": 2,
+        "totalPages": 1
+      }
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 200
+  },
+  "variant": "happy"
+}

@@ -1,0 +1,29 @@
+{
+  "case": "edit_geographical_location",
+  "identity": "admin",
+  "request": {
+    "body": {
+      "id": "<id>",
+      "name": "A Coruna Editada",
+      "site": "RIA"
+    },
+    "headers": {
+      "Accept": "application/json",
+      "Authorization": "<redacted>"
+    },
+    "method": "PUT",
+    "path": "/geographicalLocation",
+    "query": {}
+  },
+  "response": {
+    "body": {
+      "message": "Conflicto de integridad con los datos existentes."
+    },
+    "headers": {
+      "cache-control": "no-cache, no-store, max-age=0, must-revalidate",
+      "content-type": "application/json"
+    },
+    "status": 409
+  },
+  "variant": "happy"
+}
