@@ -326,3 +326,106 @@ type GetFishModel struct {
 	Site             *string
 	StartSeason      *string
 }
+
+// PageRequest porta Pageable: página, tamaño y ordenación.
+type PageRequest struct {
+	Page          int
+	Size          int
+	SortBy        string
+	SortDirection string
+}
+
+// Page[T] porta Page<T> de Spring Data.
+type Page[T any] struct {
+	Content       []T
+	Number        int
+	Size          int
+	TotalElements int
+	TotalPages    int
+}
+
+// RegisterFishSightingInput es la entrada de RegisterFishSightingPort.
+type RegisterFishSightingInput struct {
+	FishID int
+	Date   string
+}
+
+// FishSightingModel representa un avistamiento de una especie.
+type FishSightingModel struct {
+	ID           *int
+	FishID       int
+	SightingDate string
+}
+
+// TideTableIDModel es la clave compuesta de una tabla de mareas.
+type TideTableIDModel struct {
+	Day        int
+	Month      int
+	Year       int
+	IDWindguru int
+}
+
+// DiveDayDetailsModel es el día de buceo completo devuelto por los puertos.
+type DiveDayDetailsModel struct {
+	Assessment                   int
+	Beginning                    string
+	Day                          int
+	DiveDayID                    *int
+	End                          string
+	FishGrass                    int
+	FishingList                  []FishingModel
+	GeographicalLocationResponse *GeographicalLocationModel
+	Jellyfish                    int
+	Month                        int
+	Notes                        *string
+	PresencePlastic              int
+	SeaBackground                int
+	TideTableResponse            *TideTableModel
+	Visibility                   int
+	WindConditionsList           []WindConditionsModel
+	Year                         int
+}
+
+// FishDetailsModel es el detalle de una especie con sus pescas.
+type FishDetailsModel struct {
+	Caught           *bool
+	EndSeason        *string
+	FirstLast        *string
+	FirstLifeWarning *string
+	FirstSighting    *string
+	FishID           *int
+	GeographieID     *int
+	GeographieName   *string
+	GeographieSite   *string
+	ID               *int
+	Latitude         *float64
+	LatitudeImg      *float64
+	Longitude        *float64
+	LongitudeImg     *float64
+	Name             *string
+	Notes            *string
+	SightingTime     *string
+	Site             *string
+	StartSeason      *string
+	Weight           *float64
+}
+
+// FishingDetailsModel es el detalle de una pesca.
+type FishingDetailsModel = FishDetailsModel
+
+// FishingDayDetailsModel es el día de pesca completo devuelto por los puertos.
+type FishingDayDetailsModel struct {
+	Assessment                   int
+	Beginning                    string
+	Catches                      []FishingDayCatchModel
+	Day                          int
+	End                          string
+	FishingDayID                 *int
+	FishingLocationType          string
+	GeographicalLocationResponse *GeographicalLocationModel
+	Month                        int
+	Notes                        *string
+	TideTableResponse            *TideTableModel
+	WindConditionsList           []WindConditionsModel
+	Year                         int
+}
