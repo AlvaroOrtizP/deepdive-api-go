@@ -5,7 +5,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 
 ## Estado actual
 
-**Fase 0, Fase 1, Fase 2, Fase 3 y Fase 4 cerradas.** Quedan pendientes las fases 5 a 15 del plan.
+**Fases 0 a 5 cerradas.** Quedan pendientes las fases 6 a 15 del plan.
 
 | Fase | Resultado |
 |---|---|
@@ -14,6 +14,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 | 2 — Contrato y generación | 41 operaciones generadas con `oapi-codegen`, `handler.Server` con `api.Unimplemented` (501/D10), router sin prefijo `/api/v1`. Generación idempotente. |
 | 3 — Dominio y errores | Enums con los valores del SQL/contrato, errores centinela con los mensajes literales de Java, `apierr.Write`, modelos de dominio, `Validator`, `FishFieldNormalizer` y `CatchVisibilityHelper` con tests unitarios. |
 | 4 — Puertos | 40 puertos driving y 12 driven con las firmas exactas de Java, tipos `Page`/`PageRequest`, esqueletos `CreateDiveDay` y `DiveDayAdapter` con aserciones de compilación. |
+| 5 — Casos de uso | 40 casos de uso portados (el inventario real de Java tiene 40, no 39): configuración, geolocalización, días de buceo y pesca, capturas, peces, avistamientos, mareas, imágenes y viento. Tests por caso y ramas de error con 95.5 % de cobertura de sentencias. |
 
 Tag local del baseline: `java-baseline-1.0.2` sobre
 `e0221fbbc729040fa8ba1bf4e3567dc962df2a2b` (no pusheado).
@@ -33,7 +34,7 @@ internal/
 ├── migrate/                  goose sobre el FS embebido en migrations/
 ├── application/domain/       model, enum, errs y validator (Fase 3)
 ├── application/port/         40 puertos driving y 12 driven (Fase 4)
-├── application/usecase/      esqueletos con aserciones (Fase 5)
+├── application/usecase/      40 casos de uso y tests (Fase 5)
 └── driven/postgres/          esqueletos con aserciones (Fase 6+)
 migrations/                   README en Fase 1; SQL en Fase 7 (D9)
 parity/                       arnés de paridad de la Fase 0

@@ -1,5 +1,6 @@
 // Package model contiene los records del dominio portados desde Java. Los
 // enums se representan como int y los double del contrato como float64.
+// Los campos opcionales usan punteros para poder distinguir null de cero.
 package model
 
 // BaitModel representa un cebo disponible.
@@ -98,19 +99,20 @@ type InEditFishModel struct {
 
 // FishingModel representa una pesca asociada a un dive day.
 type FishingModel struct {
-	Caught       *bool
-	FishID       *int
-	ID           *int
-	Latitude     *float64
-	LatitudeImg  *float64
-	Longitude    *float64
-	LongitudeImg *float64
-	Name         *string
-	NameFish     *string
-	Notes        *string
-	SightingTime *string
-	Site         *string
-	Weight       *float64
+	ID                     *int
+	FishID                 *int
+	Caught                 *bool
+	Name                   *string
+	Site                   *string
+	Notes                  *string
+	Weight                 *float64
+	Latitude               *float64
+	Longitude              *float64
+	LatitudeImg            *float64
+	LongitudeImg           *float64
+	IDDiveDay              *int
+	SightingTime           *string
+	GeographicalLocationID *int
 }
 
 // InCreateFishingModel es la entrada para crear una pesca.
@@ -120,18 +122,18 @@ type InCreateFishingModel = FishingModel
 type InEditFishingModel struct {
 	Caught       *bool
 	Date         *string
-	FishID       int
-	FishingID    int
-	IDDiveDay    int
-	Latitude     float64
-	LatitudeImg  float64
-	Longitude    float64
-	LongitudeImg float64
+	FishID       *int
+	FishingID    *int
+	IDDiveDay    *int
+	Latitude     *float64
+	LatitudeImg  *float64
+	Longitude    *float64
+	LongitudeImg *float64
 	Name         *string
 	Notes        *string
 	SightingTime *string
 	Site         *string
-	Weight       float64
+	Weight       *float64
 }
 
 // InDeleteFishingModel es la entrada para borrar una pesca.
@@ -141,16 +143,21 @@ type InDeleteFishingModel struct {
 
 // FishingDayModel representa un día de pesca.
 type FishingDayModel struct {
+	ID                   *int
 	Assessment           int
 	Beginning            string
 	Day                  int
 	End                  string
-	FishingDayID         *int
 	FishingLocationType  string
 	IDGeographicLocation int
+	IDWindguruWind       *int
 	Month                int
 	Notes                *string
 	Year                 int
+	GeographicalLocation *GeographicalLocationModel
+	TideTable            *TideTableModel
+	WindConditions       []WindConditionsModel
+	Catches              []FishingDayCatchModel
 }
 
 // InCreateFishingDayModel es la entrada para crear un día de pesca.
@@ -158,21 +165,22 @@ type InCreateFishingDayModel = FishingDayModel
 
 // FishingDayCatchModel representa una captura de un día de pesca.
 type FishingDayCatchModel struct {
-	Bait                   *string
-	Caught                 *bool
-	FishID                 int
-	GeographicalLocationID *int
 	ID                     *int
-	IDBait                 int
-	IDFishingDay           int
-	Latitude               float64
-	LatitudeImg            float64
-	Longitude              float64
-	LongitudeImg           float64
+	FishID                 *int
+	Caught                 *bool
 	Name                   *string
-	Notes                  string
-	SightingTime           string
+	Site                   *string
+	Notes                  *string
 	Weight                 *float64
+	Latitude               *float64
+	Longitude              *float64
+	LatitudeImg            *float64
+	LongitudeImg           *float64
+	IDFishingDay           *int
+	SightingTime           *string
+	IDBait                 *int
+	BaitName               *string
+	GeographicalLocationID *int
 }
 
 // InCreateFishingDayCatchModel es la entrada para crear una captura.
@@ -181,15 +189,15 @@ type InCreateFishingDayCatchModel = FishingDayCatchModel
 // InEditFishingDayCatchModel es la entrada para editar una captura.
 type InEditFishingDayCatchModel struct {
 	Caught            *bool
-	FishID            int
-	IDBait            int
-	IDFishingDayCatch int
-	Latitude          float64
-	LatitudeImg       float64
-	Longitude         float64
-	LongitudeImg      float64
-	Notes             string
-	SightingTime      string
+	FishID            *int
+	IDBait            *int
+	IDFishingDayCatch *int
+	Latitude          *float64
+	LatitudeImg       *float64
+	Longitude         *float64
+	LongitudeImg      *float64
+	Notes             *string
+	SightingTime      *string
 	Weight            *float64
 }
 
@@ -200,10 +208,10 @@ type InDeleteFishingDayCatchModel struct {
 
 // DiveDayModel representa un día de buceo.
 type DiveDayModel struct {
+	ID                   *int
 	Assessment           int
 	Beginning            string
 	Day                  int
-	DiveDayID            *int
 	End                  string
 	FishGrass            int
 	IDGeographicLocation int
@@ -215,6 +223,10 @@ type DiveDayModel struct {
 	SeaBackground        int
 	Visibility           int
 	Year                 int
+	GeographicalLocation *GeographicalLocationModel
+	TideTable            *TideTableModel
+	FishingList          []FishingModel
+	WindConditions       []WindConditionsModel
 }
 
 // InCreateDailyDivingModel es la entrada para crear un día de buceo.
@@ -297,36 +309,6 @@ type PaginationModel struct {
 	TotalPages       *int
 }
 
-// PageModel[T] representa una página genérica de resultados.
-type PageModel[T any] struct {
-	Content       *[]T
-	Number        *int
-	Size          *int
-	TotalElements *int
-	TotalPages    *int
-}
-
-// GetFishDetailsModel representa el detalle de una especie.
-type GetFishDetailsModel struct {
-	FirstLast     *string
-	FirstSighting *string
-	FishingList   *[]FishingLocationModel
-	ID            *int
-	Name          *string
-}
-
-// GetFishModel representa una especie en el listado.
-type GetFishModel struct {
-	EndSeason        *string
-	FirstLast        *string
-	FirstLifeWarning *string
-	FirstSighting    *string
-	ID               *int
-	Name             *string
-	Site             *string
-	StartSeason      *string
-}
-
 // PageRequest porta Pageable: página, tamaño y ordenación.
 type PageRequest struct {
 	Page          int
@@ -365,67 +347,68 @@ type TideTableIDModel struct {
 	IDWindguru int
 }
 
-// DiveDayDetailsModel es el día de buceo completo devuelto por los puertos.
+// DiveDayDetailsModel es el día de buceo resumido en listados.
 type DiveDayDetailsModel struct {
-	Assessment                   int
-	Beginning                    string
-	Day                          int
-	DiveDayID                    *int
-	End                          string
-	FishGrass                    int
-	FishingList                  []FishingModel
-	GeographicalLocationResponse *GeographicalLocationModel
-	Jellyfish                    int
-	Month                        int
-	Notes                        *string
-	PresencePlastic              int
-	SeaBackground                int
-	TideTableResponse            *TideTableModel
-	Visibility                   int
-	WindConditionsList           []WindConditionsModel
-	Year                         int
+	Assessment *string
+	Date       *string
+	ID         *int
+	Site       *string
+}
+
+// FishingDayDetailsModel es el día de pesca resumido en listados.
+type FishingDayDetailsModel struct {
+	Assessment *string
+	Date       *string
+	ID         *int
+	Site       *string
 }
 
 // FishDetailsModel es el detalle de una especie con sus pescas.
 type FishDetailsModel struct {
-	Caught           *bool
-	EndSeason        *string
-	FirstLast        *string
-	FirstLifeWarning *string
-	FirstSighting    *string
-	FishID           *int
-	GeographieID     *int
-	GeographieName   *string
-	GeographieSite   *string
-	ID               *int
-	Latitude         *float64
-	LatitudeImg      *float64
-	Longitude        *float64
-	LongitudeImg     *float64
-	Name             *string
-	Notes            *string
-	SightingTime     *string
-	Site             *string
-	StartSeason      *string
-	Weight           *float64
+	Caught                         *bool
+	ID                             *int
+	Notes                          *string
+	Weight                         *float64
+	Latitude                       *float64
+	Longitude                      *float64
+	LatitudeImg                    *float64
+	LongitudeImg                   *float64
+	FishID                         *int
+	Name                           *string
+	Site                           *string
+	FirstSighting                  *string
+	FirstLast                      *string
+	StartSeason                    *string
+	EndSeason                      *string
+	FirstLifeWarning               *string
+	GeographieID                   *int
+	GeographieName                 *string
+	GeographiesSite                *string
+	IDWindguruGeographicalLocation *int
+	SightingTime                   *string
+	DiveDayID                      *int
 }
 
 // FishingDetailsModel es el detalle de una pesca.
 type FishingDetailsModel = FishDetailsModel
 
-// FishingDayDetailsModel es el día de pesca completo devuelto por los puertos.
-type FishingDayDetailsModel struct {
-	Assessment                   int
-	Beginning                    string
-	Catches                      []FishingDayCatchModel
-	Day                          int
-	End                          string
-	FishingDayID                 *int
-	FishingLocationType          string
-	GeographicalLocationResponse *GeographicalLocationModel
-	Month                        int
-	Notes                        *string
-	TideTableResponse            *TideTableModel
-	WindConditionsList           []WindConditionsModel
-	Year                         int
+// GetFishDetailsModel representa el detalle de una especie en la respuesta.
+type GetFishDetailsModel struct {
+	FirstLast     *string
+	FirstSighting *string
+	FishingList   *[]FishingLocationModel
+	ID            *int
+	Name          *string
+}
+
+// GetFishModel representa una especie en el listado.
+type GetFishModel struct {
+	EndSeason        *string
+	FirstLast        *string
+	FirstLifeWarning *string
+	FirstSighting    *string
+	ID               *int
+	Name             *string
+	Site             *string
+	StartSeason      *string
 }
