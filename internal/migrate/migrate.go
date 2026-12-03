@@ -14,8 +14,8 @@ import (
 	"deepdive-api/migrations"
 )
 
-// Up aplica todas las migraciones pendientes. En Fase 1 aún no hay SQL
-// embebido; la migración única del esquema se añade en la Fase 7.
+// Up aplica todas las migraciones pendientes. La migración baseline
+// 00001_baseline_schema.sql se incrusta en el binario y es idempotente.
 func Up(dsn string) error {
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -28,9 +28,8 @@ func Up(dsn string) error {
 		return fmt.Errorf("configurando dialecto postgres: %w", err)
 	}
 
-	// En Fase 1 todavía no hay SQL embebido; goose devuelve error si no
-	// encuentra migraciones, así que se omite hasta que Fase 7 añada el
-	// 00001_baseline_schema.sql (D9).
+	// Sin SQL embebido goose devuelve error; se mantiene la comprobación para
+	// que el arranque sin migraciones siga funcionando.
 	hasSQL, err := hasMigrationFiles()
 	if err != nil {
 		return err

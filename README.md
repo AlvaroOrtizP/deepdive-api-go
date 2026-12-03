@@ -5,7 +5,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 
 ## Estado actual
 
-**Fases 0 a 6 cerradas.** Quedan pendientes las fases 7 a 15 del plan.
+**Fases 0 a 7 cerradas.** Quedan pendientes las fases 8 a 15 del plan.
 
 | Fase | Resultado |
 |---|---|
@@ -16,6 +16,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 | 4 — Puertos | 40 puertos driving y 12 driven con las firmas exactas de Java, tipos `Page`/`PageRequest`, esqueletos `CreateDiveDay` y `DiveDayAdapter` con aserciones de compilación. |
 | 5 — Casos de uso | 40 casos de uso portados (el inventario real de Java tiene 40, no 39): configuración, geolocalización, días de buceo y pesca, capturas, peces, avistamientos, mareas, imágenes y viento. Tests por caso y ramas de error con 95.5 % de cobertura de sentencias. |
 | 6 — Adaptadores PostgreSQL | 11 adaptadores driven con `pgx` sobre una interfaz `Querier`, helper `WithTx`, traducción de SQLSTATE a errores centinela y mapeo fiel de Java (fechas `null/null/null`, `removeDashes`, colecciones y nulos). Tests unitarios de helpers y de integración (filtros, orden, paginación, claves compuestas y rollback) condicionados a `TEST_DATABASE_URL`; 88.7 % de cobertura del paquete con integración. |
+| 7 — Migraciones goose | Una sola migración `00001_baseline_schema.sql` que reproduce el estado final de Flyway V1..V11, idempotente sobre base vacía, base migrada y base parcial. Sin el `UPDATE ... SET = 1` de V4.3, con restricciones guardadas por nombre, semillas `ON CONFLICT DO NOTHING` y soporte de los nombres de cebo en UTF-8 o Latin-1. `pg_dump --schema-only` idéntico entre los tres escenarios y datos existentes intactos. |
 
 Tag local del baseline: `java-baseline-1.0.2` sobre
 `e0221fbbc729040fa8ba1bf4e3567dc962df2a2b` (no pusheado).
@@ -37,7 +38,7 @@ internal/
 ├── application/port/         40 puertos driving y 12 driven (Fase 4)
 ├── application/usecase/      40 casos de uso y tests (Fase 5)
 └── driven/postgres/          11 adaptadores PostgreSQL y tests de integración (Fase 6)
-migrations/                   README en Fase 1; SQL en Fase 7 (D9)
+migrations/                   00001_baseline_schema.sql (Fase 7, D9)
 parity/                       arnés de paridad de la Fase 0
 ```
 
