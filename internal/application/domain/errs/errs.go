@@ -25,6 +25,7 @@ var (
 	ErrIntegrity       = errors.New("Conflicto de integridad con los datos existentes.")
 	ErrDuplicateKey    = errors.New("Ya existe un pez con el mismo nombre y sitio.")
 	ErrTooLarge        = errors.New("La imagen supera el tamano maximo permitido (10 MB).")
+	ErrInvalidData     = errors.New("Los parametros de busqueda no son válidos.")
 )
 
 // ErrInUse representa un borrado bloqueado por registros asociados.

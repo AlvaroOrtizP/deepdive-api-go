@@ -26,6 +26,13 @@ func TestWrite(t *testing.T) {
 		{name: "invalid fishing", err: errs.ErrInvalidFishing, status: http.StatusBadRequest, body: ""},
 		{name: "invalid time", err: errs.ErrInvalidTime, status: http.StatusBadRequest, body: ""},
 		{
+			name:     "invalid data",
+			err:      errs.ErrInvalidData,
+			status:   http.StatusBadRequest,
+			body:     errs.ErrInvalidData.Error(),
+			wantJSON: true,
+		},
+		{
 			name:     "duplicate fish",
 			err:      errs.NewDuplicateFish("Lubina", "RIA"),
 			status:   http.StatusNotFound,

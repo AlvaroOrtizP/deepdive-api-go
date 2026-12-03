@@ -61,7 +61,7 @@ type TideTableModel struct {
 	MorningHighTideTime     *string
 	MorningLowTideHeight    *string
 	MorningLowTideTime      *string
-	Site                    *int
+	IDWindguru              *int
 	Year                    *int
 }
 
@@ -235,26 +235,27 @@ type InCreateDailyDivingModel = DiveDayModel
 // InUpdateDailyDivingModel es la entrada para actualizar un día de buceo.
 type InUpdateDailyDivingModel = DiveDayModel
 
-// WindConditionsModel representa una fila de condiciones de viento.
+// WindConditionsModel representa una fila de condiciones de viento. Replica el
+// record WindConditionsModel de Java: los double primitivos no son punteros.
 type WindConditionsModel struct {
-	ConditionCode        *int
-	ConditionDescription *string
-	Day                  *int
-	DayOfYear            *int
-	EarthTemperature     *int
-	GustsOfWind          *int
-	Month                *int
-	Site                 *string
-	TimeOfDay            *int
-	WaterTemperature     *string
-	WaveDirection        *string
-	WaveDirectionNM      *string
-	WaveHeight           *string
-	WavePeriod           *int
-	Wind                 *int
-	WindDirection        *int
-	WindDirectionNM      *string
 	Year                 *int
+	DayOfYear            *int
+	Time                 *int
+	IDWindguru           *int
+	Day                  *int
+	Month                *int
+	Wind                 *int
+	WindDirection        *float64
+	WindDirectionNM      *string
+	GustsOfWind          float64
+	WaveHeight           float64
+	WavePeriod           *int
+	WaveDirection        *int
+	WaveDirectionNM      *string
+	EarthTemperature     *int
+	WaterTemperature     *int
+	CodeCondition        *int
+	ConditionDescription *string
 }
 
 // WindConditionsAverageModel representa la media semanal de condiciones.
@@ -363,8 +364,19 @@ type FishingDayDetailsModel struct {
 	Site       *string
 }
 
-// FishDetailsModel es el detalle de una especie con sus pescas.
+// FishDetailsModel es el detalle de una especie con sus localizaciones de
+// pesca. Replica el record FishDetailsModel de Java.
 type FishDetailsModel struct {
+	ID            *int
+	Name          *string
+	FirstSighting *string
+	FirstLast     *string
+	FishingList   []FishingLocationModel
+}
+
+// FishingDetailsModel es el detalle de una pesca. Replica el record
+// FishingDetailsModel de Java.
+type FishingDetailsModel struct {
 	Caught                         *bool
 	ID                             *int
 	Notes                          *string
@@ -388,9 +400,6 @@ type FishDetailsModel struct {
 	SightingTime                   *string
 	DiveDayID                      *int
 }
-
-// FishingDetailsModel es el detalle de una pesca.
-type FishingDetailsModel = FishDetailsModel
 
 // GetFishDetailsModel representa el detalle de una especie en la respuesta.
 type GetFishDetailsModel struct {

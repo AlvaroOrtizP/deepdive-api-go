@@ -5,7 +5,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 
 ## Estado actual
 
-**Fases 0 a 5 cerradas.** Quedan pendientes las fases 6 a 15 del plan.
+**Fases 0 a 6 cerradas.** Quedan pendientes las fases 7 a 15 del plan.
 
 | Fase | Resultado |
 |---|---|
@@ -15,6 +15,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 | 3 — Dominio y errores | Enums con los valores del SQL/contrato, errores centinela con los mensajes literales de Java, `apierr.Write`, modelos de dominio, `Validator`, `FishFieldNormalizer` y `CatchVisibilityHelper` con tests unitarios. |
 | 4 — Puertos | 40 puertos driving y 12 driven con las firmas exactas de Java, tipos `Page`/`PageRequest`, esqueletos `CreateDiveDay` y `DiveDayAdapter` con aserciones de compilación. |
 | 5 — Casos de uso | 40 casos de uso portados (el inventario real de Java tiene 40, no 39): configuración, geolocalización, días de buceo y pesca, capturas, peces, avistamientos, mareas, imágenes y viento. Tests por caso y ramas de error con 95.5 % de cobertura de sentencias. |
+| 6 — Adaptadores PostgreSQL | 11 adaptadores driven con `pgx` sobre una interfaz `Querier`, helper `WithTx`, traducción de SQLSTATE a errores centinela y mapeo fiel de Java (fechas `null/null/null`, `removeDashes`, colecciones y nulos). Tests unitarios de helpers y de integración (filtros, orden, paginación, claves compuestas y rollback) condicionados a `TEST_DATABASE_URL`; 88.7 % de cobertura del paquete con integración. |
 
 Tag local del baseline: `java-baseline-1.0.2` sobre
 `e0221fbbc729040fa8ba1bf4e3567dc962df2a2b` (no pusheado).
@@ -35,7 +36,7 @@ internal/
 ├── application/domain/       model, enum, errs y validator (Fase 3)
 ├── application/port/         40 puertos driving y 12 driven (Fase 4)
 ├── application/usecase/      40 casos de uso y tests (Fase 5)
-└── driven/postgres/          esqueletos con aserciones (Fase 6+)
+└── driven/postgres/          11 adaptadores PostgreSQL y tests de integración (Fase 6)
 migrations/                   README en Fase 1; SQL en Fase 7 (D9)
 parity/                       arnés de paridad de la Fase 0
 ```
@@ -85,6 +86,15 @@ El `make generate` está disponible para entornos con GNU Make. Los targets
 `make build`, `make test`, `make vet`, `make docker-up` y los de paridad
 (`parity-baseline`, `parity-check`, `parity-strict`, `parity-selftest`) también
 siguen ahí.
+
+Los tests de integración de `internal/driven/postgres` solo se ejecutan si
+`TEST_DATABASE_URL` apunta a una base alcanzable; sin la variable se omiten.
+
+```powershell
+docker compose up -d --wait parity-db
+$env:TEST_DATABASE_URL='postgres://deepdive:deepdive@localhost:55432/deepdive_parity?sslmode=disable'
+go test ./internal/driven/postgres/ -count=1
+```
 
 ## Arnés de paridad
 

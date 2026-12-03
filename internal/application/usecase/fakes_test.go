@@ -540,7 +540,7 @@ func sampleLocation() model.GeographicalLocationModel {
 }
 
 func sampleTide() model.TideTableModel {
-	return model.TideTableModel{Day: intPtr(15), Month: intPtr(6), Year: intPtr(2026), Site: intPtr(11)}
+	return model.TideTableModel{Day: intPtr(15), Month: intPtr(6), Year: intPtr(2026), IDWindguru: intPtr(11)}
 }
 
 func sampleDiveDay() model.DiveDayModel {

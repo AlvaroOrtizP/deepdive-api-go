@@ -31,6 +31,8 @@ func Write(w http.ResponseWriter, err error) {
 		errors.Is(err, errs.ErrInvalidFishing),
 		errors.Is(err, errs.ErrInvalidTime):
 		BadRequest(w, "")
+	case errors.Is(err, errs.ErrInvalidData):
+		BadRequest(w, err.Error())
 	case errors.Is(err, errs.ErrDuplicateFish):
 		NotFound(w, err.Error())
 	case errors.As(err, &inUse):
