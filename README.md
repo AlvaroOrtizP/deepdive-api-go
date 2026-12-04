@@ -5,7 +5,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 
 ## Estado actual
 
-**Fases 0 a 7 cerradas.** Quedan pendientes las fases 8 a 15 del plan.
+**Fases 0 a 8 cerradas.** Quedan pendientes las fases 9 a 15 del plan.
 
 | Fase | Resultado |
 |---|---|
@@ -17,6 +17,7 @@ Migración de `deepdive-api` (Java 17 / Spring Boot 3.2.3) a Go siguiendo el pla
 | 5 — Casos de uso | 40 casos de uso portados (el inventario real de Java tiene 40, no 39): configuración, geolocalización, días de buceo y pesca, capturas, peces, avistamientos, mareas, imágenes y viento. Tests por caso y ramas de error con 95.5 % de cobertura de sentencias. |
 | 6 — Adaptadores PostgreSQL | 11 adaptadores driven con `pgx` sobre una interfaz `Querier`, helper `WithTx`, traducción de SQLSTATE a errores centinela y mapeo fiel de Java (fechas `null/null/null`, `removeDashes`, colecciones y nulos). Tests unitarios de helpers y de integración (filtros, orden, paginación, claves compuestas y rollback) condicionados a `TEST_DATABASE_URL`; 88.7 % de cobertura del paquete con integración. |
 | 7 — Migraciones goose | Una sola migración `00001_baseline_schema.sql` que reproduce el estado final de Flyway V1..V11, idempotente sobre base vacía, base migrada y base parcial. Sin el `UPDATE ... SET = 1` de V4.3, con restricciones guardadas por nombre, semillas `ON CONFLICT DO NOTHING` y soporte de los nombres de cebo en UTF-8 o Latin-1. `pg_dump --schema-only` idéntico entre los tres escenarios y datos existentes intactos. |
+| 8 — Handlers HTTP | Handlers por dominio en `internal/driving/handler`, router chi sin prefijo, `/version` y `/v3/api-docs` embebido. DTOs de respuesta propios sin `omitempty` para conservar todos los campos (incluidos `null`), visibilidad de capturas y paridad de viento. Validación manual de campos `required` con `400 {"message":...}` (D5/Q2); `configuration` queda sin validar por Q7. `gestor_*` e imágenes siguen en `501` (D10). |
 
 Tag local del baseline: `java-baseline-1.0.2` sobre
 `e0221fbbc729040fa8ba1bf4e3567dc962df2a2b` (no pusheado).
@@ -63,12 +64,20 @@ de escuchar.
 
 Rutas disponibles ahora:
 
-| Ruta | Respuesta |
+| Grupo | Rutas |
 |---|---|
-| `GET /health` | 200 sin cuerpo (operación del contrato `healthCheck`) |
-| `GET /version` | 200 con `1.0.2` en `text/plain` (ruta extra de Java) |
-| `GET /gestor/` | 501 vacío (operación generada aún no portada, D10) |
-| `GET /api/v1/health` | 404: el contrato no usa prefijo `/api/v1` |
+| Sistema | `GET /health`, `GET /version` (200 con `"1.0.2"` y `application/json`), `GET /v3/api-docs` |
+| Peces | `GET /fish`, `POST /fish`, `GET /fish/{id}`, `POST /fish/edit` |
+| Pesca | `POST /fishing`, `GET /fishing/{id}`, `POST /fishing/edit`, `POST /fishing/delete` |
+| Días de buceo | `POST /dailyDiving`, `GET /dailyDiving/{id}`, `PUT /dailyDiving/{id}`, `DELETE /dailyDiving/{id}`, `GET /dailyDiving/byYear/{year}`, `GET /dailyDiving/list` |
+| Días de pesca | `POST /fishingDay`, `GET /fishingDay/{id}`, `DELETE /fishingDay/{id}`, `GET /fishingDay/byYear/{year}`, `GET /fishingDay/list` |
+| Capturas | `POST /fishingDay/catch`, `GET /fishingDay/catch/{id}`, `POST /fishingDay/catch/edit`, `POST /fishingDay/catch/delete` |
+| Configuración | `GET /configuration`, `GET /configuration/list`, `POST /configuration`, `PUT /configuration/{id}`, `DELETE /configuration/{id}` |
+| Geografía y cebos | `GET /geographicalLocation`, `POST /geographicalLocation`, `POST /geographicalLocation/edit`, `POST /geographicalLocation/delete`, `GET /bait` |
+| Viento | `POST /windwu/data/week`, `POST /windwu/data/week/summary` |
+| Aún no portadas | `GET/PUT /gestor/`, `GET /api/images`, `POST /api/images/upload` responden `501` (D10) |
+
+`GET /api/v1/health` da `404`: el contrato no usa prefijo `/api/v1`.
 
 ## Comandos de verificación (Windows, sin `make`)
 
@@ -118,9 +127,16 @@ manda sobre `expect_status`. Ver `parity/BASELINE.md`.
 - El contrato no se edita. Si cambia, se cambia primero en `deepdive-api` y se
   sincroniza con `python parity/sync_contract.py`.
 - No hay prefijo `/api/v1`. Las 41 operaciones del contrato se montan en la
-  raíz; `/version` y `/auth/*` se añadirán como rutas extra de Java.
+  raíz; `/version` ya existe y `/auth/*` se añadirá en la Fase 9.
+- `/version` mantiene la paridad de Java: JSON string `"1.0.2"` con
+  `Content-Type: application/json`, no `text/plain`.
+- D5/Q2: los fallos de validación devuelven `400 {"message":...}`. Se validan
+  los campos `required` del contrato por presencia en el JSON (un `null` o un
+  string vacío cuentan como ausencia); `configuration` no valida por Q7.
 - D10: las operaciones generadas sin implementar devuelven `501`, aunque Java
-  devuelva `403` vacío. Q3-Q6 y el resto de desviaciones se aplicarán en fases
-  posteriores y están documentadas en `parity/BASELINE.md`.
-- D9: habrá una sola migración goose (`00001_baseline_schema.sql`) en Fase 7.
-  Mientras tanto `migrate.Up` omite goose si no hay SQL embebido.
+  devuelva `403` vacío. Q3-Q6 y el resto de desviaciones se aplican ya o están
+  documentadas en `parity/BASELINE.md`; las de autenticación llegan en Fase 9.
+- D13: los errores de datos/tiempo/formato que en Java acababan en `500` o `403`
+  se devuelven como `400`/`404`. Es una corrección intencionada.
+- D9: una sola migración goose (`00001_baseline_schema.sql`); `migrate.Up` la
+  aplica al arrancar cuando hay `URL`.

@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	apiembed "deepdive-api/api"
 	"deepdive-api/internal/api"
 	"deepdive-api/internal/config"
 	"deepdive-api/internal/driving/handler"
@@ -25,8 +26,15 @@ func NewRouter(_ *config.Config, server *handler.Server) http.Handler {
 	// Ruta extra del API Java, fuera del contrato congelado.
 	r.Get("/version", server.GetVersion)
 
-	// Operaciones generadas desde api/swagger.yaml. Las no implementadas
-	// heredan api.Unimplemented y devuelven 501 (D10).
+	// Documentación OpenAPI embebida (solo lectura).
+	r.Get("/v3/api-docs", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate")
+		w.Header().Set("Content-Type", "application/yaml")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(apiembed.SwaggerYAML)
+	})
+
+	// Operaciones generadas desde api/swagger.yaml.
 	api.HandlerWithOptions(server, api.ChiServerOptions{BaseRouter: r})
 
 	return r

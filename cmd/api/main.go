@@ -12,7 +12,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"deepdive-api/internal/application/usecase"
 	"deepdive-api/internal/config"
+	"deepdive-api/internal/driven/postgres"
 	"deepdive-api/internal/driving"
 	"deepdive-api/internal/driving/handler"
 	"deepdive-api/internal/migrate"
@@ -54,11 +56,58 @@ func main() {
 		slog.Warn("no hay URL de base de datos configurada: se omiten migraciones y conexión")
 	}
 
-	// Fase 2+: construcción manual de adapters -> usecases -> handler -> router.
-	// El pool ya está disponible para los repositorios pgx.
-	_ = pool
-
 	server := handler.NewServer()
+	if pool != nil {
+		adapters := postgres.NewAdaptersFromPool(pool)
+		registerFishSighting := usecase.NewRegisterFishSighting(adapters.Sightings, adapters.Fish)
+		getWindByDays := usecase.NewGetDeepDiveByDays(adapters.WindConditions)
+		searchGeoByID := usecase.NewSearchGeographicalByID(adapters.GeographicalLocation)
+		searchDiveDayByID := usecase.NewSearchDiveDayByID(adapters.DiveDays, getWindByDays)
+		searchFish := usecase.NewSearchFish(adapters.Fish)
+		getFishing := usecase.NewGetFishing(adapters.Fishing)
+
+		server.BaitsUC = usecase.NewGetBaits(adapters.Baits)
+		server.CreateConfigurationUC = usecase.NewCreateConfiguration(adapters.Configurations)
+		server.DeleteConfigurationUC = usecase.NewDeleteConfiguration(adapters.Configurations)
+		server.GetConfigurationListUC = usecase.NewGetConfigurationList(adapters.Configurations)
+		server.GetConfigurationPaginatedUC = usecase.NewGetConfigurationPaginated(adapters.Configurations)
+		server.UpdateConfigurationUC = usecase.NewUpdateConfiguration(adapters.Configurations)
+
+		server.CreateDiveDayUC = usecase.NewCreateDiveDay(searchGeoByID, adapters.DiveDays, adapters.TideTables)
+		server.UpdateDiveDayUC = usecase.NewUpdateDiveDay(searchGeoByID, adapters.DiveDays, adapters.TideTables)
+		server.DeleteDiveDayUC = usecase.NewDeleteDiveDay(adapters.DiveDays)
+		server.SearchDiveDayByIDUC = searchDiveDayByID
+		server.SearchDiveDaysByFiltersUC = usecase.NewSearchDiveDaysByFilters(adapters.DiveDays)
+		server.SearchDiveDaysByYearUC = usecase.NewSearchDiveDaysByYear(adapters.DiveDays)
+
+		server.CreateFishUC = usecase.NewCreateFish(adapters.Fish, registerFishSighting)
+		server.EditFishUC = usecase.NewEditFish(adapters.Fish)
+		server.GetFishDetailsUC = usecase.NewGetFishDetails(adapters.Fish)
+		server.GetFishListUC = usecase.NewGetFishList(adapters.Fish)
+
+		server.CreateFishingUC = usecase.NewCreateFishing(adapters.Fishing, searchDiveDayByID, registerFishSighting)
+		server.EditFishingUC = usecase.NewEditFishing(getFishing, searchFish, searchDiveDayByID, adapters.Fishing)
+		server.DeleteFishingUC = usecase.NewDeleteFishing(adapters.Fishing, searchDiveDayByID, registerFishSighting)
+		server.GetFishingUC = getFishing
+
+		server.CreateFishingDayUC = usecase.NewCreateFishingDay(searchGeoByID, adapters.FishingDays, adapters.TideTables)
+		server.CreateFishingDayCatchUC = usecase.NewCreateFishingDayCatch(adapters.FishingDays, adapters.FishingDayCatches, adapters.Baits, registerFishSighting)
+		server.DeleteFishingDayCatchUC = usecase.NewDeleteFishingDayCatch(adapters.FishingDayCatches, adapters.FishingDays, registerFishSighting)
+		server.DeleteFishingDayUC = usecase.NewDeleteFishingDay(adapters.FishingDays)
+		server.EditFishingDayCatchUC = usecase.NewEditFishingDayCatch(adapters.FishingDayCatches, adapters.Baits)
+		server.GetFishingDayCatchUC = usecase.NewGetFishingDayCatch(adapters.FishingDayCatches)
+		server.GetFishingDayUC = usecase.NewGetFishingDayByID(adapters.FishingDays, getWindByDays)
+		server.SearchFishingDaysByFilterUC = usecase.NewSearchFishingDaysByFilters(adapters.FishingDays)
+		server.SearchFishingDaysByYearUC = usecase.NewSearchFishingDaysByYear(adapters.FishingDays)
+
+		server.CreateGeographicalUC = usecase.NewCreateGeographicalLocation(adapters.GeographicalLocation)
+		server.DeleteGeographicalUC = usecase.NewDeleteGeographicalLocation(adapters.GeographicalLocation)
+		server.EditGeographicalUC = usecase.NewEditGeographicalLocation(adapters.GeographicalLocation)
+		server.SearchAllGeographicalUC = usecase.NewSearchAllGeographical(adapters.GeographicalLocation)
+
+		server.GetWindByDaysUC = getWindByDays
+	}
+
 	router := driving.NewRouter(cfg, server)
 	srv := &http.Server{
 		Addr:              ":" + cfg.Server.Port,

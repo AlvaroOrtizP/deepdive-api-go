@@ -50,6 +50,7 @@ func Write(w http.ResponseWriter, err error) {
 // de Java para InvalidTimeFormatException e InvalidDiveDayDataException.
 func BadRequest(w http.ResponseWriter, message string) {
 	if message == "" {
+		w.Header().Set("Cache-Control", noCache)
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -59,6 +60,7 @@ func BadRequest(w http.ResponseWriter, message string) {
 // NotFound escribe 404 sin cuerpo o con {"message"} si se aporta un mensaje.
 func NotFound(w http.ResponseWriter, message ...string) {
 	if len(message) == 0 || message[0] == "" {
+		w.Header().Set("Cache-Control", noCache)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -72,6 +74,7 @@ func Conflict(w http.ResponseWriter, message string) {
 
 // Plain escribe una respuesta text/plain con el estado y el cuerpo indicados.
 func Plain(w http.ResponseWriter, status int, body string) {
+	w.Header().Set("Cache-Control", noCache)
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.WriteHeader(status)
 	_, _ = io.WriteString(w, body)
@@ -79,10 +82,14 @@ func Plain(w http.ResponseWriter, status int, body string) {
 
 // NoContent escribe una respuesta 204 sin cuerpo.
 func NoContent(w http.ResponseWriter) {
+	w.Header().Set("Cache-Control", noCache)
 	w.WriteHeader(http.StatusNoContent)
 }
 
+const noCache = "no-cache, no-store, max-age=0, must-revalidate"
+
 func writeJSON(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Cache-Control", noCache)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(messageBody{Message: message})
