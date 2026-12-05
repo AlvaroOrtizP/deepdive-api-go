@@ -54,9 +54,15 @@ type JWTConfig struct {
 	RefreshExpiration time.Duration
 }
 
-// CookieConfig corresponde a JWT_COOKIE_DOMAIN (D8: solo informativo).
+// CookieConfig contiene los atributos de la cookie refresh_token. Domain se
+// mantiene solo de forma informativa porque D8 exige no fijar Domain.
 type CookieConfig struct {
-	Domain string
+	Name     string
+	Domain   string
+	Secure   bool
+	HTTPOnly bool
+	SameSite string
+	Path     string
 }
 
 // CORSConfig contiene los orígenes permitidos por el middleware HTTP.
@@ -105,6 +111,15 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("SUPABASE_URL y SUPABASE_KEY son obligatorias")
 	}
 
+	profile := strings.TrimSpace(os.Getenv("APP_PROFILE"))
+	if profile == "" {
+		profile = strings.TrimSpace(os.Getenv("SPRING_PROFILES_ACTIVE"))
+	}
+	localBypass := getenvBool("LOCAL_AUTH_BYPASS", false)
+	if localBypass && profile != "local" {
+		return nil, fmt.Errorf("LOCAL_AUTH_BYPASS=true solo se permite con el perfil 'local' activo (APP_PROFILE=local)")
+	}
+
 	return &Config{
 		Server: ServerConfig{
 			Port:              getenv("PORT", defaultPort),
@@ -121,7 +136,12 @@ func Load() (*Config, error) {
 			RefreshExpiration: getenvDurationMs("JWT_REFRESH_EXPIRATION", 7*24*time.Hour),
 		},
 		Cookie: CookieConfig{
-			Domain: getenv("JWT_COOKIE_DOMAIN", "localhost"),
+			Name:     getenv("JWT_COOKIE_NAME", "refresh_token"),
+			Domain:   getenv("JWT_COOKIE_DOMAIN", "localhost"),
+			Secure:   getenvBool("JWT_COOKIE_SECURE", true),
+			HTTPOnly: getenvBool("JWT_COOKIE_HTTP_ONLY", true),
+			SameSite: getenv("JWT_COOKIE_SAME_SITE", "None"),
+			Path:     getenv("JWT_COOKIE_PATH", "/auth"),
 		},
 		CORS: CORSConfig{
 			AllowedOrigins: getenvList("CORS_ALLOWED_ORIGINS", []string{
@@ -131,9 +151,9 @@ func Load() (*Config, error) {
 		},
 		Security: SecurityConfig{
 			Enabled:                     getenvBool("SECURITY_ENABLED", true),
-			LocalAuthBypass:             getenvBool("LOCAL_AUTH_BYPASS", false),
+			LocalAuthBypass:             localBypass,
 			LocalAuthBypassLoopbackOnly: getenvBool("LOCAL_AUTH_BYPASS_LOOPBACK_ONLY", true),
-			Profile:                     strings.TrimSpace(os.Getenv("APP_PROFILE")),
+			Profile:                     profile,
 		},
 		Upload: UploadConfig{
 			MaxFileSizeBytes:    getenvSize("MAX_FILE_SIZE", defaultMaxFileSize),

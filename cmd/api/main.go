@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"deepdive-api/internal/application/usecase"
+	"deepdive-api/internal/auth"
 	"deepdive-api/internal/config"
 	"deepdive-api/internal/driven/postgres"
 	"deepdive-api/internal/driving"
@@ -57,8 +58,22 @@ func main() {
 	}
 
 	server := handler.NewServer()
+	var authService *auth.Service
 	if pool != nil {
 		adapters := postgres.NewAdaptersFromPool(pool)
+		authService = auth.NewService(
+			adapters.Auth,
+			auth.NewTokenService(cfg.JWT.Secret, cfg.JWT.Expiration, cfg.JWT.RefreshExpiration),
+			auth.NewRateLimiter(),
+			auth.CookieSettings{
+				Name:     cfg.Cookie.Name,
+				Path:     cfg.Cookie.Path,
+				Domain:   cfg.Cookie.Domain,
+				Secure:   cfg.Cookie.Secure,
+				HTTPOnly: cfg.Cookie.HTTPOnly,
+				SameSite: cfg.Cookie.SameSite,
+			},
+		)
 		registerFishSighting := usecase.NewRegisterFishSighting(adapters.Sightings, adapters.Fish)
 		getWindByDays := usecase.NewGetDeepDiveByDays(adapters.WindConditions)
 		searchGeoByID := usecase.NewSearchGeographicalByID(adapters.GeographicalLocation)
@@ -108,7 +123,7 @@ func main() {
 		server.GetWindByDaysUC = getWindByDays
 	}
 
-	router := driving.NewRouter(cfg, server)
+	router := driving.NewRouter(cfg, server, authService)
 	srv := &http.Server{
 		Addr:              ":" + cfg.Server.Port,
 		Handler:           router,

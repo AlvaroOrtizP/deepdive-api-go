@@ -23,9 +23,10 @@ var (
 	_ Querier = (pgx.Tx)(nil)
 )
 
-// Adapters agrupa los 11 adaptadores PostgreSQL. Cada uno implementa su puerto
-// driven correspondiente.
+// Adapters agrupa los adaptadores PostgreSQL. Cada uno implementa su puerto
+// driven correspondiente; Auth implementa el puerto de autenticacion.
 type Adapters struct {
+	Auth                 *AuthAdapter
 	Baits                *BaitAdapter
 	Configurations       *ConfigurationAdapter
 	DiveDays             *DiveDayAdapter
@@ -43,6 +44,7 @@ type Adapters struct {
 // Querier es una transaccion, todas las operaciones participan en ella.
 func NewAdapters(q Querier) *Adapters {
 	return &Adapters{
+		Auth:                 NewAuth(q),
 		Baits:                NewBait(q),
 		Configurations:       NewConfiguration(q),
 		DiveDays:             NewDiveDay(q),

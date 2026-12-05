@@ -11,7 +11,7 @@ import (
 )
 
 func newTestRouter() http.Handler {
-	return NewRouter(&config.Config{}, handler.NewServer())
+	return NewRouter(&config.Config{}, handler.NewServer(), nil)
 }
 
 func TestRutasEsqueleto(t *testing.T) {
